@@ -11,6 +11,17 @@
     <x-navbar active="laporan" />
 
     <main class="mx-auto max-w-5xl px-6 py-10">
+        @if (session('success'))
+            <div role="status" aria-live="polite" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if (session('error'))
+            <div role="alert" class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <a
             href="{{ route('reports.index') }}"
             class="mb-6 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-[#0F766E] transition hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]"
@@ -80,6 +91,40 @@
                         {{ $report->description }}
                     </p>
                 </section>
+
+                @if ($report->needsAssistance())
+                    <section class="mt-8 rounded-2xl border border-[#BFE8E2] bg-[#F0FDFA] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+                        <div>
+                            <h2 class="font-bold text-[#123B5D]">Laporan ini masih membutuhkan bantuan</h2>
+                            <p class="mt-1 text-sm text-[#64748B]">Relawan dapat mengirim penawaran yang sesuai dengan kebutuhan ini.</p>
+                        </div>
+                        @auth
+                            @if (auth()->user()->hasRole('relawan'))
+                                @if ($hasActiveOffer)
+                                    <span class="mt-4 inline-flex shrink-0 rounded-xl bg-emerald-100 px-5 py-3 text-sm font-semibold text-emerald-800 sm:mt-0">
+                                        Penawaran Anda sudah dikirim
+                                    </span>
+                                @else
+                                    <a
+                                        href="{{ route('reports.offers.create', $report) }}"
+                                        class="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0D9488] sm:mt-0"
+                                    >
+                                        Tawarkan Bantuan
+                                    </a>
+                                @endif
+                            @elseif (! auth()->user()->hasRole('admin'))
+                                <span class="mt-4 text-sm font-medium text-[#64748B] sm:mt-0">Fitur penawaran tersedia untuk Relawan.</span>
+                            @endif
+                        @else
+                            <a
+                                href="{{ route('login') }}"
+                                class="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0D9488] sm:mt-0"
+                            >
+                                Masuk sebagai Relawan
+                            </a>
+                        @endauth
+                    </section>
+                @endif
             </div>
         </article>
     </main>

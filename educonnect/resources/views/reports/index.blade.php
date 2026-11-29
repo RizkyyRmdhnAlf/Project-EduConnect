@@ -32,7 +32,14 @@
                 </div>
 
                 @auth
-                    @if (auth()->user()->hasRole('pelajar', 'admin'))
+                    @if (auth()->user()->hasRole('relawan'))
+                        <a
+                            href="{{ route('assistance-offers.index') }}"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#0F766E] transition hover:bg-[#EAF6F4]"
+                        >
+                            Penawaran Saya
+                        </a>
+                    @elseif (auth()->user()->hasRole('pelajar', 'admin'))
                         <a
                             href="{{ route('reports.create') }}"
                             class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-[#14B8A6]/20 transition hover:-translate-y-0.5 hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2"

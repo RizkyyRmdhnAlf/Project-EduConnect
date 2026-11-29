@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AssistanceOfferController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -37,6 +38,15 @@ Route::middleware(['auth', 'role:pengelola,admin'])->group(function (): void {
 
 Route::middleware(['auth', 'role:relawan,admin'])->group(function (): void {
     Route::get('/dashboard/relawan', [DashboardController::class, 'index'])->name('dashboard.relawan');
+});
+
+Route::middleware(['auth', 'role:relawan'])->group(function (): void {
+    Route::get('/relawan/penawaran', [AssistanceOfferController::class, 'index'])
+        ->name('assistance-offers.index');
+    Route::get('/laporan/{report}/penawaran/buat', [AssistanceOfferController::class, 'create'])
+        ->name('reports.offers.create');
+    Route::post('/laporan/{report}/penawaran', [AssistanceOfferController::class, 'store'])
+        ->name('reports.offers.store');
 });
 
 Route::middleware(['auth', 'role:pelajar,admin'])->group(function (): void {
