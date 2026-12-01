@@ -44,7 +44,7 @@
                     <nav aria-label="Menu Dashboard" class="mt-6 space-y-1.5">
                         @foreach ($menuItems as $item)
                             <a
-                                href="{{ route('dashboard') }}"
+                                href="{{ $item['href'] ?? route('dashboard') }}"
                                 @class([
                                     'flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition',
                                     'bg-[#123B5D] text-white shadow-xs' => $item['active'],

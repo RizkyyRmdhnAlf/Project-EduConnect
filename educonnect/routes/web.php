@@ -26,6 +26,8 @@ Route::get('/akses-ditolak', [AuthController::class, 'accessDenied'])->name('acc
 
 Route::middleware(['auth', 'role:pelajar,relawan,pengelola,admin'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/penawaran/{offer}/status', [AssistanceOfferController::class, 'updateStatus'])
+        ->name('assistance-offers.update-status');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function (): void {
@@ -43,11 +45,20 @@ Route::middleware(['auth', 'role:relawan,admin'])->group(function (): void {
 Route::middleware(['auth', 'role:relawan'])->group(function (): void {
     Route::get('/relawan/penawaran', [AssistanceOfferController::class, 'index'])
         ->name('assistance-offers.index');
+    Route::post('/relawan/penawaran', [AssistanceOfferController::class, 'storeStandalone'])
+        ->name('assistance-offers.store');
     Route::get('/laporan/{report}/penawaran/buat', [AssistanceOfferController::class, 'create'])
         ->name('reports.offers.create');
     Route::post('/laporan/{report}/penawaran', [AssistanceOfferController::class, 'store'])
         ->name('reports.offers.store');
 });
+
+Route::get('/penawaran-bantuan', [AssistanceOfferController::class, 'publicIndex'])
+    ->name('assistance-offers.public');
+
+Route::post('/penawaran/{offer}/terima', [AssistanceOfferController::class, 'accept'])
+    ->middleware(['auth', 'role:pelajar,pengelola,admin'])
+    ->name('assistance-offers.accept');
 
 Route::middleware(['auth', 'role:pelajar,admin'])->group(function (): void {
     Route::get('/dashboard/pelajar', [DashboardController::class, 'index'])->name('dashboard.pelajar');
@@ -69,6 +80,8 @@ Route::middleware(['auth', 'role:pelajar,admin'])->group(function (): void {
         ->name('reports.create');
     Route::post('/laporan', [ReportController::class, 'store'])
         ->name('reports.store');
+    Route::patch('/laporan/{report}/status', [ReportController::class, 'updateStatus'])
+        ->name('reports.update-status');
 });
 
 Route::get('/laporan/{report}', [ReportController::class, 'show'])

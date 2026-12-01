@@ -32,30 +32,46 @@
                 </div>
 
                 @auth
-                    @if (auth()->user()->hasRole('relawan'))
+                    <div class="flex flex-wrap items-center gap-3">
                         <a
-                            href="{{ route('assistance-offers.index') }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#0F766E] transition hover:bg-[#EAF6F4]"
+                            href="{{ route('assistance-offers.public') }}"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-semibold text-[#123B5D] transition hover:border-[#14B8A6] hover:text-[#0F766E]"
                         >
-                            Penawaran Saya
+                            Penawaran Bantuan
                         </a>
-                    @elseif (auth()->user()->hasRole('pelajar', 'admin'))
+                        @if (auth()->user()->hasRole('relawan'))
+                            <a
+                                href="{{ route('assistance-offers.index') }}"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#0F766E] transition hover:bg-[#EAF6F4]"
+                            >
+                                Penawaran Saya
+                            </a>
+                        @elseif (auth()->user()->hasRole('pelajar', 'admin'))
+                            <a
+                                href="{{ route('reports.create') }}"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-[#14B8A6]/20 transition hover:-translate-y-0.5 hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2"
+                            >
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                Ajukan Kebutuhan
+                            </a>
+                        @endif
+                    </div>
+                @else
+                    <div class="flex flex-wrap items-center gap-3">
                         <a
-                            href="{{ route('reports.create') }}"
+                            href="{{ route('assistance-offers.public') }}"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-[#CBD5E1] bg-white px-4 py-3 text-sm font-semibold text-[#123B5D] transition hover:border-[#14B8A6] hover:text-[#0F766E]"
+                        >
+                            Penawaran Bantuan
+                        </a>
+                        <a
+                            href="{{ route('login') }}"
                             class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-[#14B8A6]/20 transition hover:-translate-y-0.5 hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2"
                         >
                             <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            Ajukan Kebutuhan
+                            Masuk untuk Mengajukan
                         </a>
-                    @endif
-                @else
-                    <a
-                        href="{{ route('login') }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-[#14B8A6]/20 transition hover:-translate-y-0.5 hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2"
-                    >
-                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                        Masuk untuk Mengajukan
-                    </a>
+                    </div>
                 @endauth
             </div>
         </section>
@@ -275,6 +291,10 @@
 
                                 <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $statusClasses[$report->status] ?? 'bg-slate-100 text-slate-600' }}">
                                     {{ $report->status }}
+                                </span>
+
+                                <span class="rounded-full bg-[#EAF6F4] px-3 py-1 text-xs font-semibold text-[#0D9488]">
+                                    {{ $report->assistance_offers_count ?? 0 }} Penawaran
                                 </span>
 
                             </div>
