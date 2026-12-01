@@ -18,182 +18,170 @@ use Illuminate\Validation\Rule;
 class AdminDashboardController extends Controller
 {
     /**
-     * Show verification requests, assistance reports, and account management.
+     * Display administration tools and platform reports.
      */
     public function index(): View
     {
-        $locations = LearningLocation::query()->with('owner');
-        $needs = LearningNeed::query()->with(['reporter', 'assistanceOffers.volunteer']);
-
         return view('dashboard.admin', [
             'stats' => [
-                'pending_locations' => (clone $locations)->where('publication_status', 'Menunggu')->count(),
-                'locations' => (clone $locations)->count(),
-                'needs' => (clone $needs)->count(),
-                'users' => User::query()->count(),
+                'locations_count' => LearningLocation::query()->count(),
+                'pending_locations_count' => LearningLocation::query()->where('publication_status', 'Menunggu')->count(),
+                'users_count' => User::query()->count(),
+                'needs_count' => LearningNeed::query()->count(),
+                'offers_count' => AssistanceOffer::query()->count(),
             ],
-            'locations' => (clone $locations)->latest()->paginate(8, ['*'], 'tempat')->withQueryString(),
-            'needs' => (clone $needs)->latest()->paginate(8, ['*'], 'laporan')->withQueryString(),
-            'users' => User::query()->orderBy('display_name')->paginate(10, ['*'], 'akun')->withQueryString(),
+            'locations' => LearningLocation::query()
+                ->with('owner')
+                ->latest()
+                ->paginate(6, ['*'], 'tempat')
+                ->withQueryString(),
+            'accounts' => User::query()
+                ->orderBy('display_name')
+                ->paginate(8, ['*'], 'akun')
+                ->withQueryString(),
+            'needs' => LearningNeed::query()
+                ->with(['reporter', 'assistanceOffers.volunteer'])
+                ->latest()
+                ->paginate(6, ['*'], 'kebutuhan')
+                ->withQueryString(),
+            'offers' => AssistanceOffer::query()
+                ->with(['need', 'volunteer'])
+                ->latest()
+                ->paginate(6, ['*'], 'bantuan')
+                ->withQueryString(),
             'roles' => UserRole::cases(),
         ]);
     }
 
     /**
-     * Record an administrator's decision for a learning location.
+     * Record an administrator's verification decision for a learning location.
      */
     public function verifyLocation(Request $request, LearningLocation $learningLocation): RedirectResponse
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(['Terverifikasi', 'Ditolak'])],
-            'reason' => ['nullable', 'required_if:status,Ditolak', 'string', 'max:1000'],
+            'decision' => ['required', Rule::in(['Terverifikasi', 'Ditolak'])],
+            'reason' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        /** @var User $admin */
-        $admin = $request->user();
+        DB::transaction(function () use ($request, $learningLocation, $validated): void {
+            $learningLocation->update(['publication_status' => $validated['decision']]);
 
-        DB::transaction(function () use ($learningLocation, $validated, $admin): void {
-            $learningLocation->update(['publication_status' => $validated['status']]);
+            $owner = $learningLocation->owner;
+            if ($validated['decision'] === 'Terverifikasi' && $owner?->isPendingVerification()) {
+                $owner->update(['account_status' => User::ACCOUNT_STATUS_ACTIVE]);
+            }
 
             Verification::query()->create([
                 'target_type' => 'learning_location',
                 'target_id' => $learningLocation->id,
-                'admin_id' => $admin->id,
-                'decision' => $validated['status'],
+                'admin_id' => $request->user()->id,
+                'decision' => $validated['decision'],
                 'reason' => $validated['reason'] ?? null,
                 'verified_at' => now(),
             ]);
 
             AuditLog::query()->create([
-                'actor_id' => $admin->id,
-                'action' => $validated['status'] === 'Terverifikasi' ? 'admin_verify_location' : 'admin_reject_location',
+                'actor_id' => $request->user()->id,
+                'action' => $validated['decision'] === 'Terverifikasi' ? 'verify_location' : 'reject_location',
                 'target_type' => 'learning_location',
                 'target_id' => $learningLocation->id,
             ]);
         });
 
-        return redirect()->to(route('dashboard.admin').'#verifikasi')
-            ->with('status', 'Status tempat belajar berhasil diperbarui.');
+        return redirect()->to(route('dashboard.admin').'#tempat-belajar')
+            ->with('status', 'Keputusan verifikasi tempat belajar berhasil disimpan.');
     }
 
     /**
-     * Update the moderation status of a reported assistance need.
+     * Create an account on behalf of the administrator.
      */
-    public function updateNeedStatus(Request $request, LearningNeed $learningNeed): RedirectResponse
+    public function storeAccount(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'need_status' => ['required', Rule::in(['Diajukan', 'Ditinjau', 'Dalam proses', 'Selesai', 'Ditolak'])],
-        ]);
-
-        /** @var User $admin */
-        $admin = $request->user();
-
-        DB::transaction(function () use ($learningNeed, $validated, $admin): void {
-            $learningNeed->update(['need_status' => $validated['need_status']]);
-
-            AuditLog::query()->create([
-                'actor_id' => $admin->id,
-                'action' => 'admin_update_need_status',
-                'target_type' => 'learning_need',
-                'target_id' => $learningNeed->id,
-            ]);
-        });
-
-        return redirect()->to(route('dashboard.admin').'#laporan-bantuan')
-            ->with('status', 'Status laporan bantuan berhasil diperbarui.');
-    }
-
-    /**
-     * Create an account from the administrator dashboard.
-     */
-    public function storeUser(Request $request): RedirectResponse
-    {
-        $request->merge([
-            'email' => strtolower(trim((string) $request->input('email'))),
-        ]);
-
         $validated = $request->validate([
             'display_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
-            'role' => ['required', Rule::in($this->roleValues())],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'role' => ['required', Rule::in(array_map(static fn (UserRole $role): string => $role->value, UserRole::cases()))],
             'account_status' => ['required', Rule::in(['active', 'suspended'])],
-            'location' => ['nullable', 'string', 'max:120'],
-            'institution' => ['nullable', 'string', 'max:255'],
-            'bio' => ['nullable', 'string', 'max:1000'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        /** @var User $admin */
-        $admin = $request->user();
-
-        DB::transaction(function () use ($validated, $admin): void {
+        DB::transaction(function () use ($request, $validated): void {
             $account = User::query()->create([
                 'display_name' => $validated['display_name'],
-                'email' => strtolower(trim($validated['email'])),
+                'email' => $validated['email'],
                 'role' => $validated['role'],
                 'account_status' => $validated['account_status'],
-                'location' => $validated['location'] ?? null,
-                'institution' => $validated['institution'] ?? null,
-                'bio' => $validated['bio'] ?? null,
                 'password_hash' => $validated['password'],
             ]);
 
-            $this->recordAccountAudit($admin, 'admin_create_user', $account);
+            AuditLog::query()->create([
+                'actor_id' => $request->user()->id,
+                'action' => 'admin_create_user',
+                'target_type' => 'user',
+                'target_id' => $account->id,
+            ]);
         });
 
         return redirect()->to(route('dashboard.admin').'#akun')
-            ->with('status', 'Akun berhasil dibuat.');
+            ->with('status', 'Akun baru berhasil dibuat.');
+    }
+
+    /**
+     * Show the account edit form.
+     */
+    public function editAccount(User $account): View
+    {
+        return view('dashboard.admin-account-edit', [
+            'account' => $account,
+            'roles' => UserRole::cases(),
+        ]);
     }
 
     /**
      * Update an account's profile, role, status, or password.
      */
-    public function updateUser(Request $request, User $account): RedirectResponse
+    public function updateAccount(Request $request, User $account): RedirectResponse
     {
-        $request->merge([
-            'email' => strtolower(trim((string) $request->input('email'))),
-        ]);
-
         $validated = $request->validate([
             'display_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($account->id)],
-            'role' => ['required', Rule::in($this->roleValues())],
+            'role' => ['required', Rule::in(array_map(static fn (UserRole $role): string => $role->value, UserRole::cases()))],
             'account_status' => ['required', Rule::in(['active', 'suspended'])],
-            'location' => ['nullable', 'string', 'max:120'],
-            'institution' => ['nullable', 'string', 'max:255'],
-            'bio' => ['nullable', 'string', 'max:1000'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
-        /** @var User $admin */
-        $admin = $request->user();
-        $currentRole = $account->role instanceof UserRole ? $account->role->value : (string) $account->role;
-        if (
-            $account->is($admin)
-            && ($validated['role'] !== $currentRole || $validated['account_status'] !== 'active')
-        ) {
+        if ($request->user()->is($account) && $validated['account_status'] !== 'active') {
             return back()->withErrors([
-                'account' => 'Peran dan status akun administrator yang sedang digunakan tidak dapat diubah.',
+                'account_status' => 'Anda tidak dapat menonaktifkan akun yang sedang digunakan.',
             ])->withInput();
         }
 
-        DB::transaction(function () use ($account, $validated, $admin): void {
+        if ($request->user()->is($account) && $validated['role'] !== UserRole::Admin->value) {
+            return back()->withErrors([
+                'role' => 'Anda tidak dapat mengubah peran akun administrator yang sedang digunakan.',
+            ])->withInput();
+        }
+
+        DB::transaction(function () use ($request, $account, $validated): void {
             $account->fill([
                 'display_name' => $validated['display_name'],
-                'email' => strtolower(trim($validated['email'])),
+                'email' => $validated['email'],
                 'role' => $validated['role'],
                 'account_status' => $validated['account_status'],
-                'location' => $validated['location'] ?? null,
-                'institution' => $validated['institution'] ?? null,
-                'bio' => $validated['bio'] ?? null,
             ]);
 
-            if ($validated['password'] ?? false) {
+            if (($validated['password'] ?? '') !== '') {
                 $account->password_hash = $validated['password'];
             }
 
             $account->save();
-            $this->recordAccountAudit($admin, 'admin_update_user', $account);
+
+            AuditLog::query()->create([
+                'actor_id' => $request->user()->id,
+                'action' => 'admin_update_user',
+                'target_type' => 'user',
+                'target_id' => $account->id,
+            ]);
         });
 
         return redirect()->to(route('dashboard.admin').'#akun')
@@ -201,28 +189,24 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Delete an account and the related records configured to cascade in the schema.
+     * Delete an account, except for the administrator's own account.
      */
-    public function destroyUser(Request $request, User $account): RedirectResponse
+    public function deleteAccount(Request $request, User $account): RedirectResponse
     {
-        /** @var User $admin */
-        $admin = $request->user();
-        if ($account->is($admin)) {
-            return back()->withErrors([
-                'account' => 'Anda tidak dapat menghapus akun administrator yang sedang digunakan.',
-            ]);
+        if ($request->user()->is($account)) {
+            return redirect()->to(route('dashboard.admin').'#akun')
+                ->withErrors(['account' => 'Anda tidak dapat menghapus akun yang sedang digunakan.']);
         }
 
-        DB::transaction(function () use ($account, $admin): void {
-            $targetId = $account->id;
-            $account->delete();
-
+        DB::transaction(function () use ($request, $account): void {
             AuditLog::query()->create([
-                'actor_id' => $admin->id,
+                'actor_id' => $request->user()->id,
                 'action' => 'admin_delete_user',
                 'target_type' => 'user',
-                'target_id' => $targetId,
+                'target_id' => $account->id,
             ]);
+
+            $account->delete();
         });
 
         return redirect()->to(route('dashboard.admin').'#akun')
@@ -230,20 +214,32 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * @return list<string>
+     * Update the moderation status of a reported learning need.
      */
-    private function roleValues(): array
+    public function updateNeedStatus(Request $request, LearningNeed $learningNeed): RedirectResponse
     {
-        return array_map(static fn (UserRole $role): string => $role->value, UserRole::cases());
+        $validated = $request->validate([
+            'need_status' => ['required', Rule::in(['Diajukan', 'Dipublikasikan', 'Dalam proses', 'Selesai', 'Ditutup'])],
+        ]);
+
+        $learningNeed->update($validated);
+
+        return redirect()->to(route('dashboard.admin').'#laporan')
+            ->with('status', 'Status laporan kebutuhan berhasil diperbarui.');
     }
 
-    private function recordAccountAudit(User $admin, string $action, User $account): void
+    /**
+     * Update the status of an assistance offer.
+     */
+    public function updateOfferStatus(Request $request, AssistanceOffer $assistanceOffer): RedirectResponse
     {
-        AuditLog::query()->create([
-            'actor_id' => $admin->id,
-            'action' => $action,
-            'target_type' => 'user',
-            'target_id' => $account->id,
+        $validated = $request->validate([
+            'offer_status' => ['required', Rule::in(['Diajukan', 'Dalam proses', 'Diterima', 'Ditolak', 'Selesai'])],
         ]);
+
+        $assistanceOffer->update($validated);
+
+        return redirect()->to(route('dashboard.admin').'#bantuan')
+            ->with('status', 'Status tawaran bantuan berhasil diperbarui.');
     }
 }

@@ -38,23 +38,24 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        /** @var User|null $user */
         $user = Auth::user();
 
-        if ($user !== null) {
-            try {
-                AuditLog::query()->create([
-                    'actor_id' => $user->id,
-                    'action' => 'user_login',
-                    'target_type' => 'user',
-                    'target_id' => $user->id,
-                ]);
-            } catch (Throwable) {
-                // Continue even if audit log table is unavailable.
-            }
+        if (! ($user instanceof User)) {
+            abort(401);
         }
 
-        return redirect()->intended(route('dashboard'))
+        try {
+            AuditLog::query()->create([
+                'actor_id' => $user->id,
+                'action' => 'user_login',
+                'target_type' => 'user',
+                'target_id' => $user->id,
+            ]);
+        } catch (Throwable) {
+            // Continue even if audit log table is unavailable.
+        }
+
+        return redirect()->intended(route($this->dashboardRouteName($user)))
             ->with('status', 'Selamat datang kembali di EduConnect!');
     }
 
@@ -92,49 +93,58 @@ class AuthController extends Controller
             'location',
             'institution',
             'bio',
-            'public_address',
+            'place_address',
             'latitude',
             'longitude',
+            'place_image',
         ]);
 
         $imagePath = null;
-        if ($validated['role'] === UserRole::Pengelola->value && $request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('learning-places', 'public');
+        $imageUrl = null;
+        $isManager = $validated['role'] === UserRole::Pengelola->value;
+        if ($isManager && $request->hasFile('place_image')) {
+            $imagePath = $request->file('place_image')->store('learning-places', 'public');
+
             if (! is_string($imagePath)) {
                 throw new RuntimeException('Foto tempat belajar gagal disimpan.');
             }
+
+            $imageUrl = '/storage/'.$imagePath;
         }
 
         try {
-            $user = DB::transaction(function () use ($validated, $imagePath): User {
+            $user = DB::transaction(function () use ($validated, $imageUrl, $isManager): User {
                 $user = User::query()->create([
                     'display_name' => $validated['display_name'],
                     'email' => $validated['email'],
                     'password_hash' => $validated['password'],
                     'role' => $validated['role'],
-                    'account_status' => 'active',
+                    'account_status' => $isManager
+                        ? User::ACCOUNT_STATUS_PENDING_VERIFICATION
+                        : User::ACCOUNT_STATUS_ACTIVE,
                     'location' => $validated['location'],
                     'institution' => $validated['institution'],
                     'bio' => $validated['bio'] ?? null,
                 ]);
 
-                if ($user->hasRole(UserRole::Pengelola)) {
+                if ($isManager) {
                     $location = LearningLocation::query()->create([
                         'owner_id' => $user->id,
                         'name' => $validated['institution'],
-                        'slug' => Str::slug($validated['institution']).'-'.Str::lower(Str::random(8)),
+                        'slug' => Str::slug($validated['institution']).'-'.Str::uuid(),
                         'category' => 'Ruang Belajar',
-                        'description' => $validated['bio'] ?: 'Tempat belajar yang dikelola oleh '.$user->display_name.'.',
+                        'description' => $validated['bio'] ?? 'Tempat belajar yang dikelola oleh '.$validated['display_name'].'.',
                         'location' => $validated['location'],
                         'city' => $validated['location'],
-                        'public_address' => $validated['public_address'],
+                        'public_address' => $validated['place_address'],
                         'latitude' => $validated['latitude'] ?? null,
                         'longitude' => $validated['longitude'] ?? null,
-                        'cost_info' => 'Gratis',
-                        'is_free' => true,
-                        'image' => $imagePath === null ? null : '/storage/'.$imagePath,
+                        'cost_info' => 'Informasi biaya dapat ditanyakan kepada pengelola.',
+                        'is_free' => false,
+                        'image' => $imageUrl,
                         'publication_status' => 'Menunggu',
                     ]);
+
 
                     AuditLog::query()->create([
                         'actor_id' => $user->id,
@@ -142,17 +152,6 @@ class AuthController extends Controller
                         'target_type' => 'learning_location',
                         'target_id' => $location->id,
                     ]);
-                }
-
-                try {
-                    AuditLog::query()->create([
-                        'actor_id' => $user->id,
-                        'action' => 'user_registered',
-                        'target_type' => 'user',
-                        'target_id' => $user->id,
-                    ]);
-                } catch (Throwable) {
-                    // Continue even if the audit log table is unavailable.
                 }
 
                 return $user;
@@ -165,11 +164,27 @@ class AuthController extends Controller
             throw $exception;
         }
 
+        try {
+            AuditLog::query()->create([
+                'actor_id' => $user->id,
+                'action' => 'user_registered',
+                'target_type' => 'user',
+                'target_id' => $user->id,
+            ]);
+        } catch (Throwable) {
+            // Continue even if the audit log table is unavailable.
+        }
+
+        if ($user->isPendingVerification()) {
+            return to_route('login')
+                ->with('status', 'Pendaftaran berhasil. Akun Pengelola Anda berstatus Menunggu Verifikasi dan dapat digunakan setelah disetujui administrator.');
+        }
+
         Auth::login($user);
 
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard')
+        return redirect()->route($this->dashboardRouteName($user))
             ->with('status', 'Pendaftaran berhasil! Selamat bergabung di ekosistem EduConnect.');
     }
 
@@ -195,5 +210,19 @@ class AuthController extends Controller
             'reason' => 'Anda tidak memiliki hak akses ke halaman yang dituju.',
             'requiredRoles' => [],
         ], 403);
+    }
+
+    private function dashboardRouteName(User $user): string
+    {
+        $role = $user->role instanceof UserRole
+            ? $user->role
+            : UserRole::from((string) $user->role);
+
+        return match ($role) {
+            UserRole::Pelajar => 'dashboard.pelajar',
+            UserRole::Relawan => 'dashboard.relawan',
+            UserRole::Pengelola => 'dashboard.pengelola',
+            UserRole::Admin => 'dashboard.admin',
+        };
     }
 }

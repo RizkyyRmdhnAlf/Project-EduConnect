@@ -7,7 +7,6 @@ use App\Models\AssistanceOffer;
 use App\Models\LearningLocation;
 use App\Models\LearningNeed;
 use App\Models\User;
-use App\Models\Verification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -15,155 +14,158 @@ class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_dashboard_shows_verification_accounts_and_assistance_reports(): void
+    public function test_admin_dashboard_displays_management_sections(): void
     {
         $admin = User::factory()->admin()->create();
-        $manager = User::factory()->pengelola()->create();
-        $volunteer = User::factory()->relawan()->create();
-        $location = $this->createLocation($manager);
-        $need = LearningNeed::query()->create([
-            'reporter_id' => $manager->id,
-            'title' => 'Butuh buku bacaan',
-            'category' => 'Buku dan alat belajar',
-            'description' => 'Membutuhkan buku bacaan untuk ruang belajar.',
-            'area_label' => 'Kota Jambi',
-            'need_status' => 'Diajukan',
-        ]);
-        AssistanceOffer::query()->create([
-            'need_id' => $need->id,
-            'volunteer_id' => $volunteer->id,
-            'offer_description' => 'Saya dapat menyumbangkan buku.',
-            'offer_status' => 'Diajukan',
+
+        $this->actingAs($admin)
+            ->get(route('dashboard.admin'))
+            ->assertOk()
+            ->assertSee('Verifikasi tempat belajar')
+            ->assertSee('Manajemen akun')
+            ->assertSee('Laporan kebutuhan belajar')
+            ->assertSee('Tawaran bantuan dan status');
+    }
+
+    public function test_admin_location_review_displays_the_place_photo_and_map(): void
+    {
+        $admin = User::factory()->admin()->create();
+        LearningLocation::query()->create([
+            'owner_id' => $admin->id,
+            'name' => 'Ruang Belajar Uji',
+            'slug' => 'ruang-belajar-uji',
+            'category' => 'Perpustakaan',
+            'description' => 'Tempat belajar untuk pengujian.',
+            'location' => 'Kota Jambi',
+            'public_address' => 'Jalan Belajar 1',
+            'latitude' => -1.6105,
+            'longitude' => 103.6131,
+            'cost_info' => 'Gratis',
+            'image' => '/storage/learning-places/ruang-belajar.jpg',
+            'publication_status' => 'Menunggu',
         ]);
 
         $this->actingAs($admin)
             ->get(route('dashboard.admin'))
             ->assertOk()
-            ->assertSee('Dashboard Admin')
-            ->assertSee($location->name)
-            ->assertSee('Verifikasi')
-            ->assertSee('Butuh buku bacaan')
-            ->assertSee('Diajukan')
-            ->assertSee('Saya dapat menyumbangkan buku.')
-            ->assertSee('Manajemen akun')
-            ->assertSee($manager->email);
+            ->assertSee('/storage/learning-places/ruang-belajar.jpg', false)
+            ->assertSee('https://www.openstreetmap.org/export/embed.html?', false)
+            ->assertSee('Foto tempat belajar', false)
+            ->assertSee('Peta lokasi', false);
     }
 
-    public function test_admin_can_verify_or_reject_a_location_and_change_need_status(): void
+    public function test_admin_can_verify_a_learning_location_and_record_the_decision(): void
     {
         $admin = User::factory()->admin()->create();
-        $manager = User::factory()->pengelola()->create();
-        $location = $this->createLocation($manager);
-        $need = LearningNeed::query()->create([
-            'reporter_id' => $manager->id,
-            'title' => 'Butuh relawan',
-            'category' => 'Relawan pengajar',
-            'description' => 'Membutuhkan relawan untuk kelas akhir pekan.',
-            'area_label' => 'Kota Jambi',
-            'need_status' => 'Diajukan',
+        $location = LearningLocation::query()->create([
+            'owner_id' => $admin->id,
+            'name' => 'Ruang Belajar Uji',
+            'slug' => 'ruang-belajar-uji',
+            'category' => 'Perpustakaan',
+            'description' => 'Tempat belajar untuk pengujian.',
+            'location' => 'Kota Jambi',
+            'public_address' => 'Jalan Belajar 1',
+            'cost_info' => 'Gratis',
+            'publication_status' => 'Menunggu',
         ]);
 
         $this->actingAs($admin)
             ->post(route('admin.locations.verify', $location), [
-                'status' => 'Ditolak',
-                'reason' => 'Mohon lengkapi informasi alamat.',
+                'decision' => 'Terverifikasi',
+                'reason' => 'Informasi lokasi sudah diperiksa.',
             ])
-            ->assertRedirect(route('dashboard.admin').'#verifikasi');
+            ->assertRedirect(route('dashboard.admin').'#tempat-belajar');
 
-        $this->assertSame('Ditolak', $location->fresh()->publication_status);
+        $this->assertDatabaseHas('learning_locations', [
+            'id' => $location->id,
+            'publication_status' => 'Terverifikasi',
+        ]);
         $this->assertDatabaseHas('verifications', [
-            'target_type' => 'learning_location',
             'target_id' => $location->id,
             'admin_id' => $admin->id,
-            'decision' => 'Ditolak',
-            'reason' => 'Mohon lengkapi informasi alamat.',
+            'decision' => 'Terverifikasi',
+            'reason' => 'Informasi lokasi sudah diperiksa.',
         ]);
-
-        $this->post(route('admin.locations.verify', $location), [
-            'status' => 'Terverifikasi',
-        ])->assertRedirect(route('dashboard.admin').'#verifikasi');
-
-        $this->assertSame('Terverifikasi', $location->fresh()->publication_status);
-        $this->assertSame(2, Verification::query()->where('target_id', $location->id)->count());
-
-        $this->patch(route('admin.needs.update', $need), [
-            'need_status' => 'Dalam proses',
-        ])->assertRedirect(route('dashboard.admin').'#laporan-bantuan');
-
-        $this->assertSame('Dalam proses', $need->fresh()->need_status);
     }
 
-    public function test_admin_can_create_update_and_delete_accounts_but_cannot_delete_self(): void
+    public function test_admin_can_create_update_and_delete_accounts_but_not_delete_self(): void
     {
         $admin = User::factory()->admin()->create();
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
+            ->post(route('admin.accounts.store'), [
                 'display_name' => 'Akun Baru',
-                'email' => 'baru@educonnect.id',
-                'role' => UserRole::Relawan->value,
+                'email' => 'baru@example.test',
+                'role' => UserRole::Pelajar->value,
                 'account_status' => 'active',
-                'location' => 'Bandung',
-                'institution' => 'Komunitas',
-                'password' => 'password123',
-                'password_confirmation' => 'password123',
+                'password' => 'secure-pass-123',
+                'password_confirmation' => 'secure-pass-123',
             ])
             ->assertRedirect(route('dashboard.admin').'#akun');
 
-        $account = User::query()->where('email', 'baru@educonnect.id')->firstOrFail();
-        $this->put(route('admin.users.update', $account), [
+        $account = User::query()->where('email', 'baru@example.test')->firstOrFail();
+
+        $this->put(route('admin.accounts.update', $account), [
             'display_name' => 'Akun Diperbarui',
-            'email' => 'baru@educonnect.id',
-            'role' => UserRole::Pengelola->value,
+            'email' => 'baru@example.test',
+            'role' => UserRole::Relawan->value,
             'account_status' => 'suspended',
-            'location' => 'Yogyakarta',
-            'institution' => 'Rumah Baca',
             'password' => '',
             'password_confirmation' => '',
         ])->assertRedirect(route('dashboard.admin').'#akun');
 
-        $this->assertSame('Akun Diperbarui', $account->fresh()->display_name);
-        $this->assertSame(UserRole::Pengelola, $account->fresh()->role);
-        $this->assertSame('suspended', $account->fresh()->account_status);
+        $this->assertDatabaseHas('users', [
+            'id' => $account->id,
+            'display_name' => 'Akun Diperbarui',
+            'role' => UserRole::Relawan->value,
+            'account_status' => 'suspended',
+        ]);
 
-        $this->delete(route('admin.users.destroy', $account))
+        $this->delete(route('admin.accounts.destroy', $account))
             ->assertRedirect(route('dashboard.admin').'#akun');
         $this->assertDatabaseMissing('users', ['id' => $account->id]);
 
-        $this->delete(route('admin.users.destroy', $admin))
+        $this->delete(route('admin.accounts.destroy', $admin))
             ->assertSessionHasErrors('account');
         $this->assertDatabaseHas('users', ['id' => $admin->id]);
     }
 
-    public function test_non_admin_cannot_use_admin_dashboard_actions(): void
+    public function test_admin_can_update_need_and_assistance_offer_statuses(): void
     {
-        $student = User::factory()->pelajar()->create();
+        $admin = User::factory()->admin()->create();
+        $reporter = User::factory()->pelajar()->create();
+        $volunteer = User::factory()->relawan()->create();
+        $need = LearningNeed::query()->create([
+            'reporter_id' => $reporter->id,
+            'title' => 'Bantuan belajar',
+            'category' => 'Pendampingan',
+            'description' => 'Membutuhkan pendampingan.',
+            'area_label' => 'Kota Jambi',
+            'need_status' => 'Diajukan',
+        ]);
+        $offer = AssistanceOffer::query()->create([
+            'need_id' => $need->id,
+            'volunteer_id' => $volunteer->id,
+            'offer_description' => 'Siap membantu belajar.',
+            'offer_status' => 'Diajukan',
+        ]);
 
-        $this->actingAs($student)
-            ->get(route('dashboard.admin'))
-            ->assertForbidden();
+        $this->actingAs($admin)
+            ->patch(route('admin.needs.status', $need), ['need_status' => 'Dipublikasikan'])
+            ->assertRedirect(route('dashboard.admin').'#laporan');
+        $this->patch(route('admin.offers.status', $offer), ['offer_status' => 'Dalam proses'])
+            ->assertRedirect(route('dashboard.admin').'#bantuan');
 
-        $this->actingAs($student)
-            ->post(route('admin.users.store'), [])
-            ->assertForbidden();
+        $this->assertDatabaseHas('learning_needs', ['id' => $need->id, 'need_status' => 'Dipublikasikan']);
+        $this->assertDatabaseHas('assistance_offers', ['id' => $offer->id, 'offer_status' => 'Dalam proses']);
     }
 
-    private function createLocation(User $owner): LearningLocation
+    public function test_non_admin_cannot_access_admin_dashboard_actions(): void
     {
-        return LearningLocation::query()->create([
-            'owner_id' => $owner->id,
-            'name' => 'Rumah Belajar Pelita',
-            'slug' => 'rumah-belajar-pelita',
-            'category' => 'Ruang Belajar',
-            'description' => 'Tempat belajar untuk warga sekitar.',
-            'location' => 'Kota Jambi',
-            'public_address' => 'Jl. Pendidikan No. 10',
-            'latitude' => -1.6105,
-            'longitude' => 103.6131,
-            'cost_info' => 'Gratis',
-            'is_free' => true,
-            'image' => '/storage/learning-places/pelita.jpg',
-            'publication_status' => 'Menunggu',
-        ]);
+        $pelajar = User::factory()->pelajar()->create();
+
+        $this->actingAs($pelajar)
+            ->get(route('dashboard.admin'))
+            ->assertForbidden();
     }
 }

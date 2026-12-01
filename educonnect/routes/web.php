@@ -1,11 +1,13 @@
 <?php
 
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AssistanceOfferController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningPlaceController;
 use App\Http\Controllers\ManagerDashboardController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -26,20 +28,25 @@ Route::get('/akses-ditolak', [AuthController::class, 'accessDenied'])->name('acc
 
 Route::middleware(['auth', 'role:pelajar,relawan,pengelola,admin'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::patch('/penawaran/{offer}/status', [AssistanceOfferController::class, 'updateStatus'])
+        ->name('assistance-offers.update-status');
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function (): void {
     Route::get('/dashboard/admin', [AdminDashboardController::class, 'index'])->name('dashboard.admin');
-    Route::post('/dashboard/admin/tempat-belajar/{learningLocation}/verifikasi', [AdminDashboardController::class, 'verifyLocation'])
-        ->name('admin.locations.verify');
-    Route::patch('/dashboard/admin/laporan-bantuan/{learningNeed}', [AdminDashboardController::class, 'updateNeedStatus'])
-        ->name('admin.needs.update');
-    Route::post('/dashboard/admin/akun', [AdminDashboardController::class, 'storeUser'])
-        ->name('admin.users.store');
-    Route::put('/dashboard/admin/akun/{account}', [AdminDashboardController::class, 'updateUser'])
-        ->name('admin.users.update');
-    Route::delete('/dashboard/admin/akun/{account}', [AdminDashboardController::class, 'destroyUser'])
-        ->name('admin.users.destroy');
+
+    Route::prefix('dashboard/admin')->name('admin.')->group(function (): void {
+        Route::post('/tempat-belajar/{learningLocation}/verifikasi', [AdminDashboardController::class, 'verifyLocation'])
+            ->name('locations.verify');
+        Route::post('/akun', [AdminDashboardController::class, 'storeAccount'])->name('accounts.store');
+        Route::get('/akun/{account}/edit', [AdminDashboardController::class, 'editAccount'])->name('accounts.edit');
+        Route::put('/akun/{account}', [AdminDashboardController::class, 'updateAccount'])->name('accounts.update');
+        Route::delete('/akun/{account}', [AdminDashboardController::class, 'deleteAccount'])->name('accounts.destroy');
+        Route::patch('/laporan/{learningNeed}/status', [AdminDashboardController::class, 'updateNeedStatus'])
+            ->name('needs.status');
+        Route::patch('/bantuan/{assistanceOffer}/status', [AdminDashboardController::class, 'updateOfferStatus'])
+            ->name('offers.status');
+    });
 });
 
 Route::middleware(['auth', 'role:pengelola'])->group(function (): void {
@@ -56,6 +63,24 @@ Route::middleware(['auth', 'role:relawan,admin'])->group(function (): void {
     Route::get('/dashboard/relawan', [DashboardController::class, 'index'])->name('dashboard.relawan');
 });
 
+Route::middleware(['auth', 'role:relawan'])->group(function (): void {
+    Route::get('/relawan/penawaran', [AssistanceOfferController::class, 'index'])
+        ->name('assistance-offers.index');
+    Route::post('/relawan/penawaran', [AssistanceOfferController::class, 'storeStandalone'])
+        ->name('assistance-offers.store');
+    Route::get('/laporan/{report}/penawaran/buat', [AssistanceOfferController::class, 'create'])
+        ->name('reports.offers.create');
+    Route::post('/laporan/{report}/penawaran', [AssistanceOfferController::class, 'store'])
+        ->name('reports.offers.store');
+});
+
+Route::get('/penawaran-bantuan', [AssistanceOfferController::class, 'publicIndex'])
+    ->name('assistance-offers.public');
+
+Route::post('/penawaran/{offer}/terima', [AssistanceOfferController::class, 'accept'])
+    ->middleware(['auth', 'role:pelajar,pengelola,admin'])
+    ->name('assistance-offers.accept');
+
 Route::middleware(['auth', 'role:pelajar,admin'])->group(function (): void {
     Route::get('/dashboard/pelajar', [DashboardController::class, 'index'])->name('dashboard.pelajar');
 });
@@ -66,3 +91,19 @@ Route::get('/tempat-belajar/{slug}', [LearningPlaceController::class, 'show'])
     ->name('learning-places.show');
 Route::post('/tempat-belajar/{slug}/laporkan', [LearningPlaceController::class, 'report'])
     ->name('learning-places.report');
+
+// Laporan Kebutuhan Pendidikan
+Route::get('/laporan', [ReportController::class, 'index'])
+    ->name('reports.index');
+
+Route::middleware(['auth', 'role:pelajar,admin'])->group(function (): void {
+    Route::get('/laporan/buat', [ReportController::class, 'create'])
+        ->name('reports.create');
+    Route::post('/laporan', [ReportController::class, 'store'])
+        ->name('reports.store');
+    Route::patch('/laporan/{report}/status', [ReportController::class, 'updateStatus'])
+        ->name('reports.update-status');
+});
+
+Route::get('/laporan/{report}', [ReportController::class, 'show'])
+    ->name('reports.show');
