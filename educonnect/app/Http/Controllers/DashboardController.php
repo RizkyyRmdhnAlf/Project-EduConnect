@@ -9,6 +9,7 @@ use App\Models\LearningLocation;
 use App\Models\LearningNeed;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -17,11 +18,15 @@ class DashboardController extends Controller
     /**
      * Display the role-aware dashboard overview.
      */
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
         $role = $user->role instanceof UserRole ? $user->role : UserRole::from((string) $user->role);
+
+        if ($role === UserRole::Admin) {
+            return redirect()->route('dashboard.admin');
+        }
 
         $stats = [
             'locations_count' => 0,

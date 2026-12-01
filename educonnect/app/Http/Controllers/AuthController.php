@@ -6,12 +6,16 @@ use App\Enums\UserRole;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\AuditLog;
+use App\Models\LearningLocation;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Throwable;
 
 class AuthController extends Controller
@@ -87,18 +91,67 @@ class AuthController extends Controller
             'location',
             'institution',
             'bio',
+            'place_address',
+            'latitude',
+            'longitude',
+            'place_image',
         ]);
 
-        $user = User::query()->create([
-            'display_name' => $validated['display_name'],
-            'email' => $validated['email'],
-            'password_hash' => $validated['password'],
-            'role' => $validated['role'],
-            'account_status' => 'active',
-            'location' => $validated['location'],
-            'institution' => $validated['institution'],
-            'bio' => $validated['bio'] ?? null,
-        ]);
+        $imagePath = null;
+        $imageUrl = null;
+
+        if ($validated['role'] === UserRole::Pengelola->value && isset($validated['place_image'])) {
+            $storedPath = $validated['place_image']->store('learning-places', 'public');
+
+            if (! is_string($storedPath)) {
+                throw new \RuntimeException('Foto tempat belajar gagal disimpan.');
+            }
+
+            $imagePath = $storedPath;
+            $imageUrl = '/storage/'.$storedPath;
+        }
+
+        try {
+            $user = DB::transaction(function () use ($validated, $imageUrl): User {
+                $user = User::query()->create([
+                    'display_name' => $validated['display_name'],
+                    'email' => $validated['email'],
+                    'password_hash' => $validated['password'],
+                    'role' => $validated['role'],
+                    'account_status' => 'active',
+                    'location' => $validated['location'],
+                    'institution' => $validated['institution'],
+                    'bio' => $validated['bio'] ?? null,
+                ]);
+
+                if ($validated['role'] === UserRole::Pengelola->value) {
+                    LearningLocation::query()->create([
+                        'owner_id' => $user->id,
+                        'name' => $validated['institution'],
+                        'slug' => Str::slug($validated['institution']).'-'.Str::uuid(),
+                        'category' => 'Ruang Belajar',
+                        'description' => $validated['bio'] ?? 'Tempat belajar yang dikelola oleh '.$validated['display_name'].'.',
+                        'location' => $validated['location'],
+                        'city' => $validated['location'],
+                        'public_address' => $validated['place_address'],
+                        'latitude' => $validated['latitude'],
+                        'longitude' => $validated['longitude'],
+                        'cost_info' => 'Informasi biaya dapat ditanyakan kepada pengelola.',
+                        'is_free' => false,
+                        'image' => $imageUrl,
+                        'publication_status' => 'Menunggu',
+                    ]);
+                }
+
+                return $user;
+            });
+        } catch (Throwable $exception) {
+            if ($imagePath !== null) {
+                Storage::disk('public')->delete($imagePath);
+            }
+
+            throw $exception;
+        }
 
         try {
             AuditLog::query()->create([

@@ -12,6 +12,18 @@
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+            crossorigin=""
+        >
+        <script
+            src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""
+            defer
+        ></script>
     </head>
     <body class="flex min-h-screen flex-col bg-[#F8FAFC] font-sans text-[#334155] antialiased selection:bg-[#14B8A6]/20 selection:text-[#123B5D]">
         <a
@@ -68,7 +80,7 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('register.store') }}" id="registration-form" novalidate>
+                    <form method="POST" action="{{ route('register.store') }}" id="registration-form" enctype="multipart/form-data" novalidate>
                         @csrf
 
                         {{-- 1. Pemilihan Peran Pengguna (3 Role: Pelajar, Relawan, Pengelola) --}}
@@ -335,6 +347,111 @@
                                     @enderror
                                 </div>
 
+                                <div
+                                    id="manager-place-fields"
+                                    @class([
+                                        'mt-6 grid grid-cols-1 gap-5 rounded-2xl border border-[#14B8A6]/25 bg-[#EAF6F4]/40 p-5 sm:grid-cols-2',
+                                        'hidden' => $currentRole !== 'pengelola',
+                                    ])
+                                >
+                                    <div class="sm:col-span-2">
+                                        <h3 class="text-sm font-bold text-[#123B5D]">Detail tempat belajar</h3>
+                                        <p class="mt-1 text-xs leading-relaxed text-[#334155]/80">
+                                            Tempat ini akan dikirim ke admin untuk diverifikasi sebelum tampil di direktori.
+                                        </p>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <label for="place_address" class="block text-sm font-semibold text-[#123B5D]">
+                                            Alamat lengkap tempat belajar
+                                        </label>
+                                        <input
+                                            id="place_address"
+                                            type="text"
+                                            name="place_address"
+                                            value="{{ old('place_address') }}"
+                                            maxlength="1200"
+                                            placeholder="Nama jalan, nomor, kelurahan, dan kecamatan"
+                                            class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 focus:border-[#14B8A6] focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                        />
+                                        @error('place_address')
+                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+
+                                    <div>
+                                        <label for="place_image" class="block text-sm font-semibold text-[#123B5D]">
+                                            Foto tempat belajar <span class="font-normal text-[#334155]/70">(opsional)</span>
+                                        </label>
+                                        <input
+                                            id="place_image"
+                                            type="file"
+                                            name="place_image"
+                                            accept="image/jpeg,image/png,image/webp"
+                                            class="mt-2 block w-full rounded-xl border border-[#E2E8F0] bg-white text-sm file:mr-3 file:border-0 file:bg-[#EAF6F4] file:px-4 file:py-3 file:font-semibold file:text-[#0D9488]"
+                                        />
+                                        <p class="mt-1 text-xs text-[#334155]/70">JPG, PNG, atau WEBP, maksimal 3 MB.</p>
+                                        @error('place_image')
+                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        @enderror
+                                        <img id="place-image-preview" class="mt-3 hidden max-h-48 w-full rounded-xl object-cover" alt="Pratinjau foto tempat belajar">
+                                    </div>
+
+                                    <div class="flex items-end">
+                                        <button
+                                            type="button"
+                                            id="use-current-location"
+                                            class="w-full rounded-xl border border-[#14B8A6]/40 bg-white px-4 py-3 text-sm font-semibold text-[#0D9488] transition hover:bg-[#EAF6F4]"
+                                        >
+                                            Gunakan lokasi perangkat
+                                        </button>
+                                    </div>
+
+                                    <div class="sm:col-span-2">
+                                        <div class="mb-2 flex flex-wrap items-end justify-between gap-2">
+                                            <div>
+                                                <label class="block text-sm font-semibold text-[#123B5D]">Pilih titik pada peta</label>
+                                                <p class="mt-1 text-xs text-[#334155]/70">Klik peta untuk menandai lokasi, atau geser penanda.</p>
+                                            </div>
+                                        </div>
+                                        <div id="location-picker-map" class="h-72 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-100" role="application" aria-label="Peta untuk memilih lokasi tempat belajar"></div>
+                                        <p id="location-map-error" class="mt-2 hidden text-xs font-medium text-red-600" role="alert"></p>
+                                    </div>
+
+                                    <div>
+                                        <label for="latitude" class="block text-sm font-semibold text-[#123B5D]">Lintang (latitude)</label>
+                                        <input
+                                            id="latitude"
+                                            type="number"
+                                            name="latitude"
+                                            value="{{ old('latitude') }}"
+                                            min="-90"
+                                            max="90"
+                                            step="any"
+                                            class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#123B5D] focus:border-[#14B8A6] focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                        />
+                                        @error('latitude')
+                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                    <div>
+                                        <label for="longitude" class="block text-sm font-semibold text-[#123B5D]">Bujur (longitude)</label>
+                                        <input
+                                            id="longitude"
+                                            type="number"
+                                            name="longitude"
+                                            value="{{ old('longitude') }}"
+                                            min="-180"
+                                            max="180"
+                                            step="any"
+                                            class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#123B5D] focus:border-[#14B8A6] focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                        />
+                                        @error('longitude')
+                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        @enderror
+                                    </div>
+                                </div>
+
                                 {{-- Kata Sandi --}}
                                 <div>
                                     <label for="password" class="block text-sm font-semibold text-[#123B5D]">
@@ -579,9 +696,164 @@
 
                 const radioInputs = document.querySelectorAll('input[name="role"]');
                 const cards = document.querySelectorAll('[data-role-card]');
+                const managerPlaceFields = document.getElementById('manager-place-fields');
+                const placeAddressInput = document.getElementById('place_address');
+                const latitudeInput = document.getElementById('latitude');
+                const longitudeInput = document.getElementById('longitude');
+                const mapError = document.getElementById('location-map-error');
+                const locationPickerButton = document.getElementById('use-current-location');
+                const placeImageInput = document.getElementById('place_image');
+                const placeImagePreview = document.getElementById('place-image-preview');
+                let locationMap = null;
+                let locationMarker = null;
+
+                function showMapError(message) {
+                    if (!mapError) {
+                        return;
+                    }
+
+                    mapError.textContent = message;
+                    mapError.classList.toggle('hidden', message === '');
+                }
+
+                function updateMarker(latitude, longitude, centerMap) {
+                    if (!locationMap || !window.L) {
+                        return;
+                    }
+
+                    const point = [latitude, longitude];
+                    if (locationMarker) {
+                        locationMarker.setLatLng(point);
+                    } else {
+                        locationMarker = window.L.marker(point, { draggable: true }).addTo(locationMap);
+                        locationMarker.on('dragend', function () {
+                            const markerPoint = locationMarker.getLatLng();
+                            latitudeInput.value = markerPoint.lat.toFixed(7);
+                            longitudeInput.value = markerPoint.lng.toFixed(7);
+                        });
+                    }
+
+                    if (centerMap) {
+                        locationMap.setView(point, Math.max(locationMap.getZoom(), 15));
+                    }
+                }
+
+                function setSelectedLocation(latitude, longitude) {
+                    latitudeInput.value = latitude.toFixed(7);
+                    longitudeInput.value = longitude.toFixed(7);
+                    updateMarker(latitude, longitude, true);
+                    showMapError('');
+                }
+
+                function initializeLocationMap() {
+                    const mapElement = document.getElementById('location-picker-map');
+                    if (!mapElement || !managerPlaceFields || managerPlaceFields.classList.contains('hidden')) {
+                        return;
+                    }
+
+                    if (!window.L) {
+                        showMapError('Peta tidak dapat dimuat. Anda tetap dapat mengisi koordinat secara manual.');
+                        return;
+                    }
+
+                    if (!locationMap) {
+                        const latitude = Number(latitudeInput.value);
+                        const longitude = Number(longitudeInput.value);
+                        const hasCoordinates = latitudeInput.value !== '' && longitudeInput.value !== ''
+                            && Number.isFinite(latitude) && Number.isFinite(longitude);
+                        const initialPoint = hasCoordinates ? [latitude, longitude] : [-2.5, 118];
+
+                        locationMap = window.L.map(mapElement).setView(initialPoint, hasCoordinates ? 15 : 5);
+                        window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            maxZoom: 19,
+                            attribution: '&copy; OpenStreetMap contributors',
+                        }).addTo(locationMap);
+                        locationMap.on('click', function (event) {
+                            setSelectedLocation(event.latlng.lat, event.latlng.lng);
+                        });
+
+                        if (hasCoordinates) {
+                            updateMarker(latitude, longitude, false);
+                        }
+
+                        [latitudeInput, longitudeInput].forEach(function (input) {
+                            input.addEventListener('change', function () {
+                                const nextLatitude = Number(latitudeInput.value);
+                                const nextLongitude = Number(longitudeInput.value);
+                                if (latitudeInput.value !== '' && longitudeInput.value !== ''
+                                    && Number.isFinite(nextLatitude) && Number.isFinite(nextLongitude)
+                                    && nextLatitude >= -90 && nextLatitude <= 90
+                                    && nextLongitude >= -180 && nextLongitude <= 180) {
+                                    updateMarker(nextLatitude, nextLongitude, true);
+                                }
+                            });
+                        });
+                    }
+
+                    window.setTimeout(function () {
+                        locationMap.invalidateSize();
+                    }, 100);
+                }
+
+                if (locationPickerButton) {
+                    locationPickerButton.addEventListener('click', function () {
+                        if (!navigator.geolocation) {
+                            showMapError('Perangkat ini tidak mendukung pembacaan lokasi. Silakan pilih titik pada peta.');
+                            return;
+                        }
+
+                        locationPickerButton.disabled = true;
+                        navigator.geolocation.getCurrentPosition(
+                            function (position) {
+                                setSelectedLocation(position.coords.latitude, position.coords.longitude);
+                                locationPickerButton.disabled = false;
+                            },
+                            function () {
+                                showMapError('Lokasi perangkat tidak dapat diakses. Periksa izin lokasi atau pilih titik pada peta.');
+                                locationPickerButton.disabled = false;
+                            },
+                            { enableHighAccuracy: true, timeout: 10000 }
+                        );
+                    });
+                }
+
+                if (placeImageInput && placeImagePreview) {
+                    placeImageInput.addEventListener('change', function () {
+                        const image = placeImageInput.files && placeImageInput.files[0];
+                        if (!image) {
+                            placeImagePreview.src = '';
+                            placeImagePreview.classList.add('hidden');
+                            return;
+                        }
+
+                        const reader = new FileReader();
+                        reader.addEventListener('load', function () {
+                            placeImagePreview.src = String(reader.result);
+                            placeImagePreview.classList.remove('hidden');
+                        });
+                        reader.readAsDataURL(image);
+                    });
+                }
 
                 function applyRoleUI(role) {
                     const config = roleCopy[role] || roleCopy.pelajar;
+                    const isManager = role === 'pengelola';
+
+                    if (managerPlaceFields) {
+                        managerPlaceFields.classList.toggle('hidden', !isManager);
+                    }
+                    if (placeAddressInput) {
+                        placeAddressInput.required = isManager;
+                    }
+                    if (latitudeInput) {
+                        latitudeInput.required = isManager;
+                    }
+                    if (longitudeInput) {
+                        longitudeInput.required = isManager;
+                    }
+                    if (isManager) {
+                        initializeLocationMap();
+                    }
 
                     cards.forEach(function (card) {
                         const isSelected = card.getAttribute('data-role-card') === role;
