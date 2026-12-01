@@ -45,6 +45,17 @@
                 Tempat Belajar
             </a>
             <a
+                href="{{ route('reports.index') }}"
+                @class([
+                    'relative py-2 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] rounded-lg',
+                    'text-[#14B8A6] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-[#14B8A6]' => $active === 'laporan',
+                    'text-[#334155] hover:text-[#123B5D]' => $active !== 'laporan',
+                ])
+                @if($active === 'laporan') aria-current="page" @endif
+            >
+                Laporan
+            </a>
+            <a
                 href="{{ route('register', ['role' => 'relawan']) }}"
                 class="relative py-2 text-sm font-medium text-[#334155] transition-colors duration-200 hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] rounded-lg"
             >
@@ -149,6 +160,20 @@
                 class="flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium text-[#334155] transition-colors hover:bg-[#F8FAFC] hover:text-[#123B5D]"
             >
                 <span>Tempat Belajar</span>
+            </a>
+            <a
+                href="{{ route('reports.index') }}"
+                @class([
+                    'flex items-center justify-between rounded-xl px-4 py-3 text-base font-semibold transition-colors',
+                    'bg-[#EAF6F4] text-[#14B8A6]' => $active === 'laporan',
+                    'text-[#334155] hover:bg-[#F8FAFC] hover:text-[#123B5D]' => $active !== 'laporan',
+                ])
+                @if($active === 'laporan') aria-current="page" @endif
+            >
+                <span>Laporan</span>
+                @if($active === 'laporan')
+                    <span class="h-2 w-2 rounded-full bg-[#14B8A6]"></span>
+                @endif
             </a>
             <a
                 href="{{ route('register', ['role' => 'relawan']) }}"
