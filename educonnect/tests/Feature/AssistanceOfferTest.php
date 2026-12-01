@@ -165,6 +165,82 @@ class AssistanceOfferTest extends TestCase
         $this->assertDatabaseCount('assistance_offers', 2);
     }
 
+    public function test_relawan_can_submit_a_standalone_offer_and_other_roles_can_accept_it(): void
+    {
+        $relawan = User::factory()->relawan()->create();
+        $pelajar = User::factory()->pelajar()->create();
+
+        $this->actingAs($relawan)
+            ->get(route('assistance-offers.index'))
+            ->assertOk()
+            ->assertSee('Tawarkan Bantuan Baru')
+            ->assertDontSee('Status Bantuan:')
+            ->assertDontSee('Status Laporan:');
+
+        $this->post(route('assistance-offers.store'), [
+            'title' => 'Bimbingan Matematika Gratis Akhir Pekan',
+            'help_type' => 'Bimbingan Belajar',
+            'location' => 'Telanaipura, Kota Jambi',
+            'offer_description' => 'Saya siap membimbing pelajar SMA setiap hari Sabtu pagi secara gratis.',
+            'supporting_info' => 'Lokasi fleksibel di perpustakaan daerah.',
+        ])
+            ->assertRedirect(route('assistance-offers.index'))
+            ->assertSessionHas('success');
+
+        $offer = AssistanceOffer::query()->whereNull('report_id')->firstOrFail();
+
+        $this->assertNull($offer->report_id);
+        $this->assertNull($offer->need_id);
+        $this->assertSame('Bimbingan Matematika Gratis Akhir Pekan', $offer->title);
+        $this->assertSame('Telanaipura, Kota Jambi', $offer->location);
+        $this->assertSame(AssistanceOffer::STATUS_DIAJUKAN, $offer->offer_status);
+
+        // Role lain (Pelajar) melihat dan menerima bantuan mandiri
+        $this->actingAs($pelajar)
+            ->get(route('assistance-offers.public'))
+            ->assertOk()
+            ->assertSee('Bimbingan Matematika Gratis Akhir Pekan')
+            ->assertSee('Terima Bantuan');
+
+        $this->actingAs($pelajar)
+            ->from(route('assistance-offers.public'))
+            ->post(route('assistance-offers.accept', $offer))
+            ->assertRedirect(route('assistance-offers.public'))
+            ->assertSessionHas('success');
+
+        $offer->refresh();
+        $this->assertSame($pelajar->id, $offer->recipient_id);
+        $this->assertSame(AssistanceOffer::STATUS_DALAM_PROSES, $offer->offer_status);
+
+        // Role lain tidak dapat menerima ulang penawaran yang sudah diterima
+        $this->actingAs(User::factory()->pengelola()->create())
+            ->from(route('assistance-offers.public'))
+            ->post(route('assistance-offers.accept', $offer))
+            ->assertRedirect(route('assistance-offers.public'))
+            ->assertSessionHas('error');
+
+        // Pelajar penerima dapat menandai bantuan selesai
+        $this->actingAs($pelajar)
+            ->from(route('assistance-offers.public'))
+            ->patch(route('assistance-offers.update-status', $offer), [
+                'offer_status' => AssistanceOffer::STATUS_SELESAI,
+            ])
+            ->assertRedirect(route('assistance-offers.public'))
+            ->assertSessionHas('success');
+
+        $this->assertSame(AssistanceOffer::STATUS_SELESAI, $offer->fresh()->offer_status);
+
+        // Pelajar tidak boleh mempublikasikan penawaran relawan
+        $this->actingAs($pelajar)
+            ->post(route('assistance-offers.store'), [
+                'title' => 'Tidak diizinkan',
+                'help_type' => 'Buku',
+                'location' => 'Kota Jambi',
+                'offer_description' => 'Mencoba akses tanpa role relawan.',
+            ])
+            ->assertForbidden();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */
