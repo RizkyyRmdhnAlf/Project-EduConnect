@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AssistanceOfferController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
@@ -31,7 +31,20 @@ Route::middleware(['auth', 'role:pelajar,relawan,pengelola,admin'])->group(funct
 });
 
 Route::middleware(['auth', 'role:admin'])->group(function (): void {
-    Route::get('/dashboard/admin', [DashboardController::class, 'index'])->name('dashboard.admin');
+    Route::get('/dashboard/admin', [AdminDashboardController::class, 'index'])->name('dashboard.admin');
+
+    Route::prefix('dashboard/admin')->name('admin.')->group(function (): void {
+        Route::post('/tempat-belajar/{learningLocation}/verifikasi', [AdminDashboardController::class, 'verifyLocation'])
+            ->name('locations.verify');
+        Route::post('/akun', [AdminDashboardController::class, 'storeAccount'])->name('accounts.store');
+        Route::get('/akun/{account}/edit', [AdminDashboardController::class, 'editAccount'])->name('accounts.edit');
+        Route::put('/akun/{account}', [AdminDashboardController::class, 'updateAccount'])->name('accounts.update');
+        Route::delete('/akun/{account}', [AdminDashboardController::class, 'deleteAccount'])->name('accounts.destroy');
+        Route::patch('/laporan/{learningNeed}/status', [AdminDashboardController::class, 'updateNeedStatus'])
+            ->name('needs.status');
+        Route::patch('/bantuan/{assistanceOffer}/status', [AdminDashboardController::class, 'updateOfferStatus'])
+            ->name('offers.status');
+    });
 });
 
 Route::middleware(['auth', 'role:pengelola,admin'])->group(function (): void {
