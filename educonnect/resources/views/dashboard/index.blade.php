@@ -135,6 +135,16 @@
                     @endif
 
                     {{-- Summary Cards --}}
+                    @if ($role === UserRole::Relawan)
+                        <div class="mb-6 flex flex-wrap gap-3">
+                            <a href="{{ route('reports.index') }}" class="rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0D9488]">
+                                Jelajahi Laporan
+                            </a>
+                            <a href="{{ route('assistance-offers.index') }}" class="rounded-xl border border-[#14B8A6] px-5 py-3 text-sm font-semibold text-[#0F766E] transition hover:bg-[#EAF6F4]">
+                                Penawaran Saya
+                            </a>
+                        </div>
+                    @endif
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                         <div class="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs">
                             <span class="text-xs font-bold uppercase tracking-wider text-[#14B8A6]">Lokasi Belajar</span>

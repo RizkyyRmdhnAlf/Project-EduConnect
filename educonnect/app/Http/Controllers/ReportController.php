@@ -163,9 +163,10 @@ class ReportController extends Controller
     /**
      * Display the specified report.
      */
-    public function show(Report $report): View
+    public function show(Report $report, Request $request): View
     {
         $imageUrl = null;
+        $hasActiveOffer = false;
 
         if ($report->image) {
             $imageUrl = Str::startsWith($report->image, ['http://', 'https://', '/'])
@@ -173,6 +174,15 @@ class ReportController extends Controller
                 : asset('storage/'.$report->image);
         }
 
-        return view('reports.show', compact('report', 'imageUrl'));
+        $user = $request->user();
+
+        if ($user instanceof User && $user->hasRole('relawan')) {
+            $hasActiveOffer = $report->assistanceOffers()
+                ->where('volunteer_id', $user->getKey())
+                ->whereIn('offer_status', ['Diajukan', 'Dalam proses'])
+                ->exists();
+        }
+
+        return view('reports.show', compact('report', 'imageUrl', 'hasActiveOffer'));
     }
 }

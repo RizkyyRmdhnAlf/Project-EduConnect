@@ -10,8 +10,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
     'need_id',
+    'report_id',
     'volunteer_id',
+    'help_type',
     'offer_description',
+    'supporting_info',
     'offer_status',
 ])]
 class AssistanceOffer extends Model
@@ -24,6 +27,14 @@ class AssistanceOffer extends Model
     public function need(): BelongsTo
     {
         return $this->belongsTo(LearningNeed::class, 'need_id');
+    }
+
+    /**
+     * Get the education report associated with this offer.
+     */
+    public function report(): BelongsTo
+    {
+        return $this->belongsTo(Report::class);
     }
 
     /**
