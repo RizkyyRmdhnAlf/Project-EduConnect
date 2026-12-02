@@ -7,6 +7,7 @@ use App\Models\LearningLocation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -28,7 +29,9 @@ class AuthAndRoleTest extends TestCase
             ->assertSee('Pelajar / Siswa')
             ->assertSee('Relawan / Komunitas')
             ->assertSee('Pengelola Tempat Belajar')
-            ->assertDontSee('value="admin"', false);
+            ->assertDontSee('value="admin"', false)
+            ->assertSee('location-picker-map')
+            ->assertSee('name="place_image"', false);
     }
 
     public function test_relawan_registration_creates_an_active_hashed_account_and_logs_them_in(): void
@@ -84,6 +87,9 @@ class AuthAndRoleTest extends TestCase
             'email' => 'budi@educonnect.id',
             'location' => 'Jakarta Selatan',
             'institution' => 'Rumah Baca Pelita',
+            'place_address' => 'Jl. Pendidikan No. 10, Jakarta Selatan',
+            'latitude' => '-6.2441',
+            'longitude' => '106.8002',
             'password' => 'password123',
             'password_confirmation' => 'password123',
         ]);
@@ -131,11 +137,13 @@ class AuthAndRoleTest extends TestCase
             'place_image' => UploadedFile::fake()->create('rumah-baca.jpg', 100, 'image/jpeg'),
             'password' => 'password123',
             'password_confirmation' => 'password123',
-        ])->assertRedirect(route('dashboard'));
+        ])->assertRedirect(route('login'));
 
         $owner = User::query()->where('email', 'budi@educonnect.id')->firstOrFail();
         $learningLocation = LearningLocation::query()->where('owner_id', $owner->id)->firstOrFail();
 
+        $this->assertGuest();
+        $this->assertSame(User::ACCOUNT_STATUS_PENDING_VERIFICATION, $owner->account_status);
         $this->assertSame('Rumah Baca Pelita', $learningLocation->name);
         $this->assertSame('Menunggu', $learningLocation->publication_status);
         $this->assertSame(-1.6105, (float) $learningLocation->latitude);

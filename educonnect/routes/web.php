@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AssistanceOfferController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningPlaceController;
+use App\Http\Controllers\ManagerDashboardController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,8 +49,14 @@ Route::middleware(['auth', 'role:admin'])->group(function (): void {
     });
 });
 
-Route::middleware(['auth', 'role:pengelola,admin'])->group(function (): void {
-    Route::get('/dashboard/pengelola', [DashboardController::class, 'index'])->name('dashboard.pengelola');
+Route::middleware(['auth', 'role:pengelola'])->group(function (): void {
+    Route::get('/dashboard/pengelola', [ManagerDashboardController::class, 'index'])->name('dashboard.pengelola');
+    Route::post('/dashboard/pengelola/tempat-belajar', [ManagerDashboardController::class, 'storeLocation'])
+        ->name('manager.locations.store');
+    Route::put('/dashboard/pengelola/tempat-belajar/{learningLocation}', [ManagerDashboardController::class, 'updateLocation'])
+        ->name('manager.locations.update');
+    Route::post('/dashboard/pengelola/laporan-kebutuhan', [ManagerDashboardController::class, 'storeNeed'])
+        ->name('manager.needs.store');
 });
 
 Route::middleware(['auth', 'role:relawan,admin'])->group(function (): void {

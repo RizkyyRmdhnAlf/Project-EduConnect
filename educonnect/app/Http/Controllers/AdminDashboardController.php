@@ -66,6 +66,11 @@ class AdminDashboardController extends Controller
         DB::transaction(function () use ($request, $learningLocation, $validated): void {
             $learningLocation->update(['publication_status' => $validated['decision']]);
 
+            $owner = $learningLocation->owner;
+            if ($validated['decision'] === 'Terverifikasi' && $owner?->isPendingVerification()) {
+                $owner->update(['account_status' => User::ACCOUNT_STATUS_ACTIVE]);
+            }
+
             Verification::query()->create([
                 'target_type' => 'learning_location',
                 'target_id' => $learningLocation->id,

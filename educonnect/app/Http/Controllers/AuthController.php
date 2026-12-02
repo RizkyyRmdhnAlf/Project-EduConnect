@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Throwable;
 
 class AuthController extends Controller
@@ -100,33 +101,34 @@ class AuthController extends Controller
 
         $imagePath = null;
         $imageUrl = null;
+        $isManager = $validated['role'] === UserRole::Pengelola->value;
+        if ($isManager && $request->hasFile('place_image')) {
+            $imagePath = $request->file('place_image')->store('learning-places', 'public');
 
-        if ($validated['role'] === UserRole::Pengelola->value && isset($validated['place_image'])) {
-            $storedPath = $validated['place_image']->store('learning-places', 'public');
-
-            if (! is_string($storedPath)) {
-                throw new \RuntimeException('Foto tempat belajar gagal disimpan.');
+            if (! is_string($imagePath)) {
+                throw new RuntimeException('Foto tempat belajar gagal disimpan.');
             }
 
-            $imagePath = $storedPath;
-            $imageUrl = '/storage/'.$storedPath;
+            $imageUrl = '/storage/'.$imagePath;
         }
 
         try {
-            $user = DB::transaction(function () use ($validated, $imageUrl): User {
+            $user = DB::transaction(function () use ($validated, $imageUrl, $isManager): User {
                 $user = User::query()->create([
                     'display_name' => $validated['display_name'],
                     'email' => $validated['email'],
                     'password_hash' => $validated['password'],
                     'role' => $validated['role'],
-                    'account_status' => 'active',
+                    'account_status' => $isManager
+                        ? User::ACCOUNT_STATUS_PENDING_VERIFICATION
+                        : User::ACCOUNT_STATUS_ACTIVE,
                     'location' => $validated['location'],
                     'institution' => $validated['institution'],
                     'bio' => $validated['bio'] ?? null,
                 ]);
 
-                if ($validated['role'] === UserRole::Pengelola->value) {
-                    LearningLocation::query()->create([
+                if ($isManager) {
+                    $location = LearningLocation::query()->create([
                         'owner_id' => $user->id,
                         'name' => $validated['institution'],
                         'slug' => Str::slug($validated['institution']).'-'.Str::uuid(),
@@ -135,12 +137,20 @@ class AuthController extends Controller
                         'location' => $validated['location'],
                         'city' => $validated['location'],
                         'public_address' => $validated['place_address'],
-                        'latitude' => $validated['latitude'],
-                        'longitude' => $validated['longitude'],
+                        'latitude' => $validated['latitude'] ?? null,
+                        'longitude' => $validated['longitude'] ?? null,
                         'cost_info' => 'Informasi biaya dapat ditanyakan kepada pengelola.',
                         'is_free' => false,
                         'image' => $imageUrl,
                         'publication_status' => 'Menunggu',
+                    ]);
+
+
+                    AuditLog::query()->create([
+                        'actor_id' => $user->id,
+                        'action' => 'manager_create_location',
+                        'target_type' => 'learning_location',
+                        'target_id' => $location->id,
                     ]);
                 }
 
@@ -162,7 +172,7 @@ class AuthController extends Controller
                 'target_id' => $user->id,
             ]);
         } catch (Throwable) {
-            // Continue even if audit log table is unavailable.
+            // Continue even if the audit log table is unavailable.
         }
 
         if ($user->isPendingVerification()) {

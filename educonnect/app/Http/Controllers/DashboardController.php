@@ -24,6 +24,10 @@ class DashboardController extends Controller
         $user = $request->user();
         $role = $user->role instanceof UserRole ? $user->role : UserRole::from((string) $user->role);
 
+        if ($role === UserRole::Pengelola) {
+            return redirect()->route('dashboard.pengelola');
+        }
+
         if ($role === UserRole::Admin) {
             return redirect()->route('dashboard.admin');
         }
