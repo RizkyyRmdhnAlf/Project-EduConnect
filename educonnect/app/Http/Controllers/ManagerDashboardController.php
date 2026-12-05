@@ -43,7 +43,7 @@ class ManagerDashboardController extends Controller
     ];
 
     /**
-     * Show the manager's locations, support needs, and incoming offers.
+     * Show the manager's dashboard overview with summary statistics and recent items.
      */
     public function index(Request $request): View
     {
@@ -62,13 +62,67 @@ class ManagerDashboardController extends Controller
                     ->whereHas('need', fn (Builder $query): Builder => $query->where('reporter_id', $user->id))
                     ->count(),
             ],
-            'locations' => (clone $locations)->latest()->paginate(5, ['*'], 'tempat')->withQueryString(),
-            'needs' => (clone $needs)
-                ->with(['assistanceOffers.volunteer'])
+            'recentLocations' => (clone $locations)->latest()->take(3)->get(),
+            'recentNeeds' => (clone $needs)
+                ->withCount('assistanceOffers')
                 ->latest()
-                ->paginate(6, ['*'], 'laporan')
-                ->withQueryString(),
+                ->take(3)
+                ->get(),
+        ]);
+    }
+
+    /**
+     * Show the dedicated page for managing the manager's owned learning locations.
+     */
+    public function locations(Request $request): View
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $locations = LearningLocation::query()
+            ->where('owner_id', $user->id)
+            ->latest()
+            ->paginate(5, ['*'], 'tempat')
+            ->withQueryString();
+
+        return view('dashboard.manager.locations', [
+            'user' => $user,
+            'locations' => $locations,
+        ]);
+    }
+
+    /**
+     * Show the dedicated page for registering a new learning location.
+     */
+    public function createLocation(Request $request): View
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return view('dashboard.manager.create-location', [
+            'user' => $user,
             'placeCategories' => self::PLACE_CATEGORIES,
+        ]);
+    }
+
+    /**
+     * Show the dedicated page for submitting and tracking community support needs.
+     */
+    public function needs(Request $request): View
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $needs = LearningNeed::query()
+            ->where('reporter_id', $user->id)
+            ->with(['assistanceOffers.volunteer'])
+            ->latest()
+            ->paginate(6, ['*'], 'laporan')
+            ->withQueryString();
+
+        return view('dashboard.manager.needs', [
+            'user' => $user,
+            'needs' => $needs,
             'needCategories' => self::NEED_CATEGORIES,
         ]);
     }
@@ -117,7 +171,7 @@ class ManagerDashboardController extends Controller
             throw $exception;
         }
 
-        return redirect()->to(route('dashboard.pengelola').'#tempat-belajar')
+        return redirect()->route('manager.locations.index')
             ->with('status', 'Tempat belajar berhasil didaftarkan dan menunggu verifikasi admin.');
     }
 
@@ -168,7 +222,7 @@ class ManagerDashboardController extends Controller
             Storage::disk('public')->delete($oldImagePath);
         }
 
-        return redirect()->to(route('dashboard.pengelola').'#tempat-belajar')
+        return redirect()->route('manager.locations.index')
             ->with('status', 'Informasi tempat belajar berhasil disimpan. Perubahan menunggu verifikasi admin.');
     }
 
@@ -202,7 +256,7 @@ class ManagerDashboardController extends Controller
             ]);
         });
 
-        return redirect()->to(route('dashboard.pengelola').'#laporan-kebutuhan')
+        return redirect()->route('manager.needs.index')
             ->with('status', 'Laporan kebutuhan bantuan berhasil dikirim.');
     }
 

@@ -53,10 +53,16 @@ Route::middleware(['auth', 'role:admin'])->group(function (): void {
 
 Route::middleware(['auth', 'role:pengelola'])->group(function (): void {
     Route::get('/dashboard/pengelola', [ManagerDashboardController::class, 'index'])->name('dashboard.pengelola');
+    Route::get('/dashboard/pengelola/tempat-belajar', [ManagerDashboardController::class, 'locations'])
+        ->name('manager.locations.index');
+    Route::get('/dashboard/pengelola/tempat-belajar/tambah', [ManagerDashboardController::class, 'createLocation'])
+        ->name('manager.locations.create');
     Route::post('/dashboard/pengelola/tempat-belajar', [ManagerDashboardController::class, 'storeLocation'])
         ->name('manager.locations.store');
     Route::put('/dashboard/pengelola/tempat-belajar/{learningLocation}', [ManagerDashboardController::class, 'updateLocation'])
         ->name('manager.locations.update');
+    Route::get('/dashboard/pengelola/kebutuhan', [ManagerDashboardController::class, 'needs'])
+        ->name('manager.needs.index');
     Route::post('/dashboard/pengelola/laporan-kebutuhan', [ManagerDashboardController::class, 'storeNeed'])
         ->name('manager.needs.store');
 });
