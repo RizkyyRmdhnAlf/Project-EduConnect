@@ -9,19 +9,19 @@
 </head>
 
 <body class="min-h-screen bg-[#F8FAFC]">
-    <x-navbar active="laporan" />
-
-    <main class="mx-auto max-w-5xl px-6 py-10">
-        @if (session('success'))
-            <div role="status" aria-live="polite" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800">
-                {{ session('success') }}
-            </div>
-        @endif
-        @if (session('error'))
-            <div role="alert" class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-800">
-                {{ session('error') }}
-            </div>
-        @endif
+    <x-app-shell active="laporan" student-active="reports" student-title="Detail Laporan" main-class="mx-auto max-w-5xl px-6 py-10">
+        @unless (auth()->check() && auth()->user()->hasRole('pelajar'))
+            @if (session('success'))
+                <div role="status" aria-live="polite" class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-medium text-emerald-800">
+                    {{ session('success') }}
+                </div>
+            @endif
+            @if (session('error'))
+                <div role="alert" class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-medium text-red-800">
+                    {{ session('error') }}
+                </div>
+            @endif
+        @endunless
         @if ($errors->any())
             <div role="alert" class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
                 <ul class="list-disc space-y-1 pl-5">
@@ -303,8 +303,6 @@
                 </section>
             </div>
         </article>
-    </main>
-
-    <x-footer />
+    </x-app-shell>
 </body>
 </html>

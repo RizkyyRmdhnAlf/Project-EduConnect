@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Models\AssistanceOffer;
 use App\Models\LearningLocation;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -224,6 +226,87 @@ class AuthAndRoleTest extends TestCase
         $this->actingAs($admin)
             ->get('/dashboard/admin')
             ->assertOk();
+    }
+
+    public function test_student_dashboard_displays_real_reports_open_offers_and_verified_places(): void
+    {
+        $pelajar = User::factory()->pelajar()->create([
+            'display_name' => 'Nadia Putri',
+            'institution' => 'SMAN 1 Kota Jambi',
+            'location' => 'Kota Jambi',
+        ]);
+        $relawan = User::factory()->relawan()->create([
+            'display_name' => 'Raka Pratama',
+        ]);
+
+        $pelajar->submittedReports()->create([
+            'title' => 'Kebutuhan modul UTBK Matematika',
+            'category' => 'Buku',
+            'description' => 'Membutuhkan modul latihan soal matematika untuk kelas 12.',
+            'location' => 'Telanaipura, Kota Jambi',
+            'status' => Report::STATUS_DALAM_PROSES,
+        ]);
+
+        AssistanceOffer::query()->create([
+            'volunteer_id' => $relawan->id,
+            'title' => 'Bimbingan Bahasa Inggris Akhir Pekan',
+            'help_type' => 'Bimbingan Belajar',
+            'location' => 'Kota Jambi',
+            'offer_description' => 'Siap mendampingi latihan speaking setiap Sabtu pagi.',
+            'offer_status' => AssistanceOffer::STATUS_DIAJUKAN,
+        ]);
+
+        LearningLocation::query()->create([
+            'name' => 'Dinas Perpustakaan dan Arsip Provinsi Jambi',
+            'slug' => 'perpustakaan-daerah-provinsi-jambi',
+            'category' => 'Perpustakaan',
+            'location' => 'Telanaipura, Kota Jambi',
+            'city' => 'Kota Jambi',
+            'public_address' => 'Jl. Raden Poerboyo Kolopaking, Telanaipura',
+            'description' => 'Perpustakaan umum provinsi dengan akses gratis.',
+            'cost_info' => 'Gratis',
+            'is_free' => true,
+            'publication_status' => 'Terverifikasi',
+        ]);
+
+        $this->actingAs($pelajar)
+            ->get(route('dashboard.pelajar'))
+            ->assertOk()
+            ->assertSee('Dashboard Siswa - EduConnect')
+            ->assertSee('Halo, Nadia Putri')
+            ->assertSee('Kebutuhan modul UTBK Matematika')
+            ->assertSee('Bimbingan Bahasa Inggris Akhir Pekan')
+            ->assertSee('Terima Bantuan')
+            ->assertSee('Dinas Perpustakaan dan Arsip Provinsi Jambi')
+            ->assertDontSee('Area Administrator')
+            ->assertDontSee('Area Pengelola Tempat');
+
+        // Pastikan siswa tetap berada di dalam layout dashboard siswa saat mengakses laporan & penawaran
+        $report = $pelajar->submittedReports()->firstOrFail();
+
+        $this->actingAs($pelajar)
+            ->get(route('reports.create'))
+            ->assertOk()
+            ->assertSee('Dashboard Siswa')
+            ->assertSee('Ruang Siswa');
+
+        $this->actingAs($pelajar)
+            ->get(route('reports.index'))
+            ->assertOk()
+            ->assertSee('Dashboard Siswa')
+            ->assertSee('Ruang Siswa');
+
+        $this->actingAs($pelajar)
+            ->get(route('reports.show', $report))
+            ->assertOk()
+            ->assertSee('Dashboard Siswa')
+            ->assertSee('Ruang Siswa');
+
+        $this->actingAs($pelajar)
+            ->get(route('assistance-offers.public'))
+            ->assertOk()
+            ->assertSee('Dashboard Siswa')
+            ->assertSee('Ruang Siswa');
     }
 
     public function test_pending_pengelola_cannot_access_the_pengelola_dashboard(): void

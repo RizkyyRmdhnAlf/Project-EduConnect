@@ -9,9 +9,7 @@
 </head>
 
 <body class="min-h-screen bg-[#F8FAFC]">
-    <x-navbar active="laporan" />
-
-    <main class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <x-app-shell active="laporan" student-active="create-report" student-title="Ajukan Kebutuhan" main-class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
         <a
             href="{{ route('reports.index') }}"
             class="inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-[#0F766E] transition hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6]"
@@ -172,8 +170,6 @@
                 </div>
             </form>
         </section>
-    </main>
-
-    <x-footer />
+    </x-app-shell>
 </body>
 </html>
