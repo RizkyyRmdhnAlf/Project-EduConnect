@@ -8,6 +8,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningPlaceController;
 use App\Http\Controllers\ManagerDashboardController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\VolunteerActivityController;
+use App\Http\Controllers\VolunteerProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -64,6 +66,17 @@ Route::middleware(['auth', 'role:relawan,admin'])->group(function (): void {
 });
 
 Route::middleware(['auth', 'role:relawan'])->group(function (): void {
+    Route::get('/relawan/kebutuhan', [ReportController::class, 'index'])
+        ->name('relawan.needs.index');
+    Route::get('/relawan/aktivitas', [VolunteerActivityController::class, 'index'])
+        ->name('relawan.activity.index');
+    Route::get('/relawan/profil', [VolunteerProfileController::class, 'show'])
+        ->name('relawan.profile.show');
+    Route::get('/relawan/profil/edit', [VolunteerProfileController::class, 'edit'])
+        ->name('relawan.profile.edit');
+    Route::patch('/relawan/profil', [VolunteerProfileController::class, 'update'])
+        ->name('relawan.profile.update');
+
     Route::get('/relawan/penawaran', [AssistanceOfferController::class, 'index'])
         ->name('assistance-offers.index');
     Route::post('/relawan/penawaran', [AssistanceOfferController::class, 'storeStandalone'])

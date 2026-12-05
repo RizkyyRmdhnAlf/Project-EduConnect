@@ -82,11 +82,11 @@ class ReportController extends Controller
             ->orderBy('category')
             ->pluck('category');
 
-        return view('reports.index', compact(
-            'reports',
-            'statistics',
-            'categories'
-        ));
+        $view = $request->routeIs('relawan.needs.index')
+            ? 'volunteer.needs'
+            : 'reports.index';
+
+        return view($view, compact('reports', 'statistics', 'categories'));
     }
 
     /**

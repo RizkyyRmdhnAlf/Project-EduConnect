@@ -24,6 +24,7 @@ use Illuminate\Notifications\Notifiable;
     'location',
     'institution',
     'bio',
+    'profile_photo_path',
 ])]
 #[Hidden(['password_hash', 'password', 'remember_token'])]
 class User extends Authenticatable

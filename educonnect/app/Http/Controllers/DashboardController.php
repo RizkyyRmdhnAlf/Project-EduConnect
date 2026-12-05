@@ -42,12 +42,23 @@ class DashboardController extends Controller
 
         try {
             $stats['locations_count'] = LearningLocation::query()->count();
-            $stats['needs_count'] = Report::query()->count();
-            $stats['offers_count'] = AssistanceOffer::query()->count();
+            $stats['needs_count'] = $role === UserRole::Relawan
+                ? Report::query()->whereIn('status', [Report::STATUS_MENUNGGU, Report::STATUS_DALAM_PROSES])->count()
+                : Report::query()->count();
+            $stats['offers_count'] = $role === UserRole::Relawan
+                ? $user->submittedOffers()->count()
+                : AssistanceOffer::query()->count();
             $stats['users_count'] = User::query()->count();
             $stats['audit_logs_count'] = AuditLog::query()->count();
         } catch (Throwable) {
             // Keep zero defaults if tables are not yet migrated.
+        }
+
+        if ($role === UserRole::Relawan) {
+            return view('dashboard.volunteer', [
+                'user' => $user,
+                'stats' => $stats,
+            ]);
         }
 
         return view('dashboard.index', [
@@ -74,11 +85,11 @@ class DashboardController extends Controller
                 ['label' => 'Profil', 'href' => route('dashboard'), 'badge' => null, 'active' => false],
             ],
             UserRole::Relawan => [
-                ['label' => 'Ringkasan', 'href' => route('dashboard'), 'badge' => null, 'active' => true],
-                ['label' => 'Kebutuhan Tersedia', 'href' => route('reports.index'), 'badge' => 'Publik', 'active' => false],
-                ['label' => 'Penawaran Saya', 'href' => route('assistance-offers.index'), 'badge' => null, 'active' => false],
-                ['label' => 'Aktivitas', 'href' => route('dashboard'), 'badge' => null, 'active' => false],
-                ['label' => 'Profil', 'href' => route('dashboard'), 'badge' => null, 'active' => false],
+                ['label' => 'Ringkasan', 'href' => route('dashboard.relawan'), 'badge' => null, 'active' => true],
+                ['label' => 'Kebutuhan Tersedia', 'href' => route('relawan.needs.index'), 'badge' => null, 'active' => false],
+                ['label' => 'Penawaran', 'href' => route('assistance-offers.index'), 'badge' => null, 'active' => false],
+                ['label' => 'Aktivitas', 'href' => route('relawan.activity.index'), 'badge' => null, 'active' => false],
+                ['label' => 'Profil', 'href' => route('relawan.profile.show'), 'badge' => null, 'active' => false],
             ],
             UserRole::Pengelola => [
                 ['label' => 'Ringkasan', 'href' => route('dashboard'), 'badge' => null, 'active' => true],
