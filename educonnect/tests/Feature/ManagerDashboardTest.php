@@ -15,7 +15,7 @@ class ManagerDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_manager_dashboard_shows_owned_locations_and_support_reporting(): void
+    public function test_manager_dashboard_shows_overview_and_dedicated_interaction_pages(): void
     {
         $manager = User::factory()->pengelola()->create();
 
@@ -26,13 +26,25 @@ class ManagerDashboardTest extends TestCase
         $this->get(route('dashboard.pengelola'))
             ->assertOk()
             ->assertSee('Dashboard Pengelola Tempat Belajar')
+            ->assertSee('Tambah Tempat Belajar')
+            ->assertSee('Ajukan Kebutuhan Bantuan');
+
+        $this->get(route('manager.locations.index'))
+            ->assertOk()
+            ->assertSee('Kelola Tempat Belajar');
+
+        $this->get(route('manager.locations.create'))
+            ->assertOk()
             ->assertSee('Tambah tempat belajar')
             ->assertSee('Jadwal belajar')
-            ->assertSee('Harga / keterangan biaya')
+            ->assertSee('Harga / keterangan biaya');
+
+        $this->get(route('manager.needs.index'))
+            ->assertOk()
             ->assertSee('Ajukan kebutuhan bantuan');
     }
 
-    public function test_manager_dashboard_displays_place_photo_map_schedule_and_price(): void
+    public function test_manager_locations_page_displays_place_photo_map_schedule_and_price(): void
     {
         $manager = User::factory()->pengelola()->create();
         LearningLocation::query()->create([
@@ -53,7 +65,7 @@ class ManagerDashboardTest extends TestCase
         ]);
 
         $this->actingAs($manager)
-            ->get(route('dashboard.pengelola'))
+            ->get(route('manager.locations.index'))
             ->assertOk()
             ->assertSee('/storage/learning-places/rumah-baca.jpg', false)
             ->assertSee('https://www.openstreetmap.org/export/embed.html?', false)
@@ -80,7 +92,7 @@ class ManagerDashboardTest extends TestCase
                 'longitude' => '103.6131',
                 'image' => UploadedFile::fake()->create('rumah-baca.jpg', 100, 'image/jpeg'),
             ])
-            ->assertRedirect(route('dashboard.pengelola').'#tempat-belajar');
+            ->assertRedirect(route('manager.locations.index'));
 
         $location = LearningLocation::query()->where('owner_id', $manager->id)->firstOrFail();
         $this->assertSame('Menunggu', $location->publication_status);
@@ -118,7 +130,7 @@ class ManagerDashboardTest extends TestCase
                 'cost_info' => 'Rp5.000 per hari',
                 'image' => UploadedFile::fake()->create('new-photo.jpg', 100, 'image/jpeg'),
             ])
-            ->assertRedirect(route('dashboard.pengelola').'#tempat-belajar');
+            ->assertRedirect(route('manager.locations.index'));
 
         $location->refresh();
         $this->assertSame('Menunggu', $location->publication_status);
@@ -139,12 +151,12 @@ class ManagerDashboardTest extends TestCase
                 'description' => 'Membutuhkan relawan untuk kelas matematika setiap akhir pekan.',
                 'area_label' => 'Kota Jambi',
             ])
-            ->assertRedirect(route('dashboard.pengelola').'#laporan-kebutuhan');
+            ->assertRedirect(route('manager.needs.index'));
 
         $need = LearningNeed::query()->where('reporter_id', $manager->id)->firstOrFail();
         $this->assertSame('Diajukan', $need->need_status);
 
-        $this->get(route('dashboard.pengelola'))
+        $this->get(route('manager.needs.index'))
             ->assertOk()
             ->assertSee('Relawan pengajar matematika')
             ->assertSee('Diajukan');
@@ -181,6 +193,18 @@ class ManagerDashboardTest extends TestCase
 
         $this->actingAs($student)
             ->get(route('dashboard.pengelola'))
+            ->assertForbidden();
+
+        $this->actingAs($student)
+            ->get(route('manager.locations.index'))
+            ->assertForbidden();
+
+        $this->actingAs($student)
+            ->get(route('manager.locations.create'))
+            ->assertForbidden();
+
+        $this->actingAs($student)
+            ->get(route('manager.needs.index'))
             ->assertForbidden();
     }
 }

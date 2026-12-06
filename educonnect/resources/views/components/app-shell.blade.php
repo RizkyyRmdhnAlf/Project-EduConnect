@@ -9,6 +9,10 @@
     <x-student-layout :active="$studentActive" :title="$studentTitle">
         {{ $slot }}
     </x-student-layout>
+@elseif (auth()->check() && auth()->user()->hasRole('pengelola'))
+    <x-manager-layout :active="$studentActive" :title="$studentTitle">
+        {{ $slot }}
+    </x-manager-layout>
 @else
     <x-navbar :active="$active" />
 
