@@ -7,38 +7,241 @@ use App\Models\AssistanceOffer;
 use App\Models\AuditLog;
 use App\Models\LearningLocation;
 use App\Models\LearningNeed;
+use App\Models\Report;
 use App\Models\User;
 use App\Models\Verification;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class AdminDashboardController extends Controller
 {
     /**
      * Display administration tools and platform reports.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('dashboard.admin', [
-            'stats' => [
-                'locations_count' => LearningLocation::query()->count(),
-                'pending_locations_count' => LearningLocation::query()->where('publication_status', 'Menunggu')->count(),
-                'users_count' => User::query()->count(),
-                'needs_count' => LearningNeed::query()->count(),
-                'offers_count' => AssistanceOffer::query()->count(),
+        $accountFilters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', Rule::in(array_map(
+                static fn (UserRole $role): string => $role->value,
+                UserRole::cases()
+            ))],
+            'account_status' => ['nullable', Rule::in([
+                User::ACCOUNT_STATUS_ACTIVE,
+                User::ACCOUNT_STATUS_PENDING_VERIFICATION,
+                'suspended',
+            ])],
+            'location_search' => ['nullable', 'string', 'max:100'],
+            'location_status' => ['nullable', Rule::in(['Menunggu', 'Terverifikasi', 'Ditolak', 'Semua'])],
+        ]);
+
+        $accountSearch = trim($accountFilters['search'] ?? '');
+        $accountsQuery = User::query();
+        $locationSearch = trim($accountFilters['location_search'] ?? '');
+        $locationStatus = $accountFilters['location_status'] ?? 'Menunggu';
+        $locationsQuery = LearningLocation::query()->with('owner');
+
+        if ($locationStatus !== 'Semua') {
+            $locationsQuery->where('publication_status', $locationStatus);
+        }
+
+        if ($locationSearch !== '') {
+            $locationsQuery->where(function (Builder $query) use ($locationSearch): void {
+                $query->where('name', 'like', "%{$locationSearch}%")
+                    ->orWhere('category', 'like', "%{$locationSearch}%")
+                    ->orWhere('location', 'like', "%{$locationSearch}%")
+                    ->orWhere('public_address', 'like', "%{$locationSearch}%")
+                    ->orWhereHas('owner', function (Builder $ownerQuery) use ($locationSearch): void {
+                        $ownerQuery->where('display_name', 'like', "%{$locationSearch}%")
+                            ->orWhere('email', 'like', "%{$locationSearch}%");
+                    });
+            });
+        }
+
+        if ($accountSearch !== '') {
+            $accountsQuery->where(function (Builder $query) use ($accountSearch): void {
+                $query->where('display_name', 'like', "%{$accountSearch}%")
+                    ->orWhere('email', 'like', "%{$accountSearch}%");
+            });
+        }
+
+        if (! empty($accountFilters['role'])) {
+            $accountsQuery->where('role', $accountFilters['role']);
+        }
+
+        if (! empty($accountFilters['account_status'])) {
+            $accountsQuery->where('account_status', $accountFilters['account_status']);
+        }
+
+        $roleTotals = User::query()
+            ->selectRaw('role, COUNT(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
+        $userRoleCounts = collect(UserRole::cases())
+            ->mapWithKeys(static fn (UserRole $role): array => [
+                $role->value => (int) $roleTotals->get($role->value, 0),
+            ])
+            ->all();
+
+        $reportStatusLabels = [
+            Report::STATUS_MENUNGGU => 'Menunggu',
+            Report::STATUS_DALAM_PROSES => 'Dalam Proses',
+            Report::STATUS_SELESAI => 'Selesai',
+            Report::STATUS_DITOLAK => 'Ditolak',
+        ];
+        $reportStatusTotals = Report::query()
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $reportStatusCounts = collect($reportStatusLabels)
+            ->mapWithKeys(static fn (string $label, string $status): array => [
+                $status => (int) $reportStatusTotals->get($status, 0),
+            ])
+            ->all();
+
+        $stats = [
+            'locations_count' => LearningLocation::query()->count(),
+            'pending_locations_count' => LearningLocation::query()->where('publication_status', 'Menunggu')->count(),
+            'users_count' => User::query()->count(),
+            'active_users_count' => User::query()->where('account_status', User::ACCOUNT_STATUS_ACTIVE)->count(),
+            'pending_managers_count' => User::query()
+                ->where('role', UserRole::Pengelola->value)
+                ->where('account_status', User::ACCOUNT_STATUS_PENDING_VERIFICATION)
+                ->count(),
+            'needs_count' => LearningNeed::query()->count(),
+            'pending_needs_count' => LearningNeed::query()->where('need_status', 'Diajukan')->count(),
+            'offers_count' => AssistanceOffer::query()->count(),
+            'pending_offers_count' => AssistanceOffer::query()
+                ->whereIn('offer_status', [AssistanceOffer::STATUS_DIAJUKAN, AssistanceOffer::STATUS_DALAM_PROSES])
+                ->count(),
+            'reports_count' => Report::query()->count(),
+            'pending_reports_count' => $reportStatusCounts[Report::STATUS_MENUNGGU],
+        ];
+
+        $pendingManagerAccountsUrl = route('dashboard.admin', [
+            'role' => UserRole::Pengelola->value,
+            'account_status' => User::ACCOUNT_STATUS_PENDING_VERIFICATION,
+        ]).'#akun';
+        $importantNotifications = collect([
+            [
+                'title' => 'Akun Pengelola menunggu verifikasi',
+                'count' => $stats['pending_managers_count'],
+                'url' => $pendingManagerAccountsUrl,
+                'action' => 'Tinjau akun',
             ],
-            'locations' => LearningLocation::query()
-                ->with('owner')
+            [
+                'title' => 'Tempat belajar menunggu verifikasi',
+                'count' => $stats['pending_locations_count'],
+                'url' => '#tempat-belajar',
+                'action' => 'Tinjau tempat',
+            ],
+            [
+                'title' => 'Laporan pendidikan menunggu',
+                'count' => $stats['pending_reports_count'],
+                'url' => route('reports.index', ['status' => Report::STATUS_MENUNGGU]),
+                'action' => 'Tinjau laporan',
+            ],
+            [
+                'title' => 'Laporan kebutuhan menunggu moderasi',
+                'count' => $stats['pending_needs_count'],
+                'url' => '#laporan',
+                'action' => 'Tinjau kebutuhan',
+            ],
+            [
+                'title' => 'Tawaran bantuan perlu tindak lanjut',
+                'count' => $stats['pending_offers_count'],
+                'url' => '#bantuan',
+                'action' => 'Tinjau tawaran',
+            ],
+        ])->filter(static fn (array $notification): bool => $notification['count'] > 0)->values();
+
+        $managerPendingAccounts = User::query()
+            ->where('role', UserRole::Pengelola->value)
+            ->where('account_status', User::ACCOUNT_STATUS_PENDING_VERIFICATION)
+            ->latest()
+            ->take(5)
+            ->get(['id', 'display_name', 'email', 'institution', 'created_at']);
+
+        $activityActionLabels = [
+            'user_login' => 'Masuk ke dashboard',
+            'verify_location' => 'Menyetujui tempat belajar',
+            'reject_location' => 'Menolak verifikasi tempat belajar',
+            'admin_create_user' => 'Membuat akun pengguna',
+            'admin_update_user' => 'Memperbarui akun pengguna',
+            'admin_delete_user' => 'Menghapus akun pengguna',
+            'admin_update_need_status' => 'Memperbarui status laporan kebutuhan',
+            'admin_update_offer_status' => 'Memperbarui status tawaran bantuan',
+            'update_report_status' => 'Memperbarui status laporan',
+        ];
+        $adminActivities = AuditLog::query()
+            ->whereHas('actor', static fn (Builder $query): Builder => $query->where('role', UserRole::Admin->value))
+            ->with('actor:id,display_name')
+            ->latest()
+            ->take(8)
+            ->get()
+            ->map(static function (AuditLog $activity) use ($activityActionLabels): array {
+                return [
+                    'actor' => $activity->actor?->display_name ?? 'Administrator',
+                    'action' => $activityActionLabels[$activity->action] ?? Str::headline($activity->action),
+                    'created_at' => $activity->created_at,
+                ];
+            });
+
+        $today = now();
+        $activityTotals = AuditLog::query()
+            ->whereBetween('created_at', [$today->copy()->subDays(6)->startOfDay(), $today->copy()->endOfDay()])
+            ->selectRaw('DATE(created_at) as activity_date, COUNT(*) as total')
+            ->groupBy('activity_date')
+            ->pluck('total', 'activity_date');
+        $maxActivityTotal = max(1, (int) $activityTotals->max());
+        $activityChart = collect(range(6, 0))
+            ->map(static function (int $daysAgo) use ($today, $activityTotals, $maxActivityTotal): array {
+                $date = $today->copy()->subDays($daysAgo)->startOfDay();
+                $total = (int) $activityTotals->get($date->toDateString(), 0);
+
+                return [
+                    'date' => $date->toDateString(),
+                    'label' => $date->format('d/m'),
+                    'total' => $total,
+                    'height' => $total === 0 ? 2 : max(8, (int) round(($total / $maxActivityTotal) * 100)),
+                ];
+            })
+            ->all();
+
+        return view('dashboard.admin', [
+            'stats' => $stats,
+            'userRoleCounts' => $userRoleCounts,
+            'reportStatusLabels' => $reportStatusLabels,
+            'reportStatusCounts' => $reportStatusCounts,
+            'importantNotifications' => $importantNotifications,
+            'pendingManagerAccountsUrl' => $pendingManagerAccountsUrl,
+            'managerPendingAccounts' => $managerPendingAccounts,
+            'adminActivities' => $adminActivities,
+            'activityChart' => $activityChart,
+            'activityTotal' => array_sum(array_column($activityChart, 'total')),
+            'locations' => $locationsQuery
                 ->latest()
-                ->paginate(6, ['*'], 'tempat')
+                ->paginate(10, ['*'], 'tempat')
                 ->withQueryString(),
-            'accounts' => User::query()
+            'locationFilters' => [
+                'search' => $locationSearch,
+                'status' => $locationStatus,
+            ],
+            'accounts' => $accountsQuery
                 ->orderBy('display_name')
                 ->paginate(8, ['*'], 'akun')
                 ->withQueryString(),
+            'accountFilters' => [
+                'search' => $accountSearch,
+                'role' => $accountFilters['role'] ?? '',
+                'account_status' => $accountFilters['account_status'] ?? '',
+            ],
             'needs' => LearningNeed::query()
                 ->with(['reporter', 'assistanceOffers.volunteer'])
                 ->latest()
@@ -60,20 +263,30 @@ class AdminDashboardController extends Controller
     {
         $validated = $request->validate([
             'decision' => ['required', Rule::in(['Terverifikasi', 'Ditolak'])],
-            'reason' => ['nullable', 'string', 'max:1000'],
+            'reason' => ['nullable', 'required_if:decision,Ditolak', 'string', 'max:1000'],
         ]);
 
         DB::transaction(function () use ($request, $learningLocation, $validated): void {
-            $learningLocation->update(['publication_status' => $validated['decision']]);
+            $location = LearningLocation::query()
+                ->lockForUpdate()
+                ->findOrFail($learningLocation->id);
 
-            $owner = $learningLocation->owner;
+            if ($location->publication_status !== 'Menunggu') {
+                throw ValidationException::withMessages([
+                    'decision' => 'Pengajuan tempat belajar ini sudah diproses.',
+                ]);
+            }
+
+            $location->update(['publication_status' => $validated['decision']]);
+
+            $owner = $location->owner;
             if ($validated['decision'] === 'Terverifikasi' && $owner?->isPendingVerification()) {
                 $owner->update(['account_status' => User::ACCOUNT_STATUS_ACTIVE]);
             }
 
             Verification::query()->create([
                 'target_type' => 'learning_location',
-                'target_id' => $learningLocation->id,
+                'target_id' => $location->id,
                 'admin_id' => $request->user()->id,
                 'decision' => $validated['decision'],
                 'reason' => $validated['reason'] ?? null,
@@ -84,7 +297,7 @@ class AdminDashboardController extends Controller
                 'actor_id' => $request->user()->id,
                 'action' => $validated['decision'] === 'Terverifikasi' ? 'verify_location' : 'reject_location',
                 'target_type' => 'learning_location',
-                'target_id' => $learningLocation->id,
+                'target_id' => $location->id,
             ]);
         });
 
@@ -222,7 +435,20 @@ class AdminDashboardController extends Controller
             'need_status' => ['required', Rule::in(['Diajukan', 'Dipublikasikan', 'Dalam proses', 'Selesai', 'Ditutup'])],
         ]);
 
-        $learningNeed->update($validated);
+        DB::transaction(function () use ($request, $learningNeed, $validated): void {
+            if ($learningNeed->need_status === $validated['need_status']) {
+                return;
+            }
+
+            $learningNeed->update($validated);
+
+            AuditLog::query()->create([
+                'actor_id' => $request->user()->id,
+                'action' => 'admin_update_need_status',
+                'target_type' => 'learning_need',
+                'target_id' => $learningNeed->id,
+            ]);
+        });
 
         return redirect()->to(route('dashboard.admin').'#laporan')
             ->with('status', 'Status laporan kebutuhan berhasil diperbarui.');
@@ -237,7 +463,20 @@ class AdminDashboardController extends Controller
             'offer_status' => ['required', Rule::in(['Diajukan', 'Dalam proses', 'Diterima', 'Ditolak', 'Selesai'])],
         ]);
 
-        $assistanceOffer->update($validated);
+        DB::transaction(function () use ($request, $assistanceOffer, $validated): void {
+            if ($assistanceOffer->offer_status === $validated['offer_status']) {
+                return;
+            }
+
+            $assistanceOffer->update($validated);
+
+            AuditLog::query()->create([
+                'actor_id' => $request->user()->id,
+                'action' => 'admin_update_offer_status',
+                'target_type' => 'assistance_offer',
+                'target_id' => $assistanceOffer->id,
+            ]);
+        });
 
         return redirect()->to(route('dashboard.admin').'#bantuan')
             ->with('status', 'Status tawaran bantuan berhasil diperbarui.');
