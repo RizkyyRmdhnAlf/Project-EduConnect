@@ -127,22 +127,67 @@
                         <p class="text-xs font-medium text-[#94A3B8]">Dashboard Relawan</p>
                         <h1 class="mt-0.5 text-xl font-bold text-[#123B5D]">{{ $title }}</h1>
                     </div>
-                    <div class="flex items-center gap-3">
-                        <div class="hidden text-right sm:block">
-                            <p class="text-sm font-bold text-[#123B5D]">{{ $user->display_name }}</p>
-                            <p class="text-xs text-[#64748B]">Relawan EduConnect</p>
-                        </div>
-                        <a href="{{ route('relawan.profile.show') }}" aria-label="Buka profil {{ $user->display_name }}">
+                    <div class="relative" id="volunteer-profile-dropdown">
+                        <button
+                            type="button"
+                            id="volunteer-profile-trigger"
+                            aria-expanded="false"
+                            aria-haspopup="menu"
+                            aria-controls="volunteer-profile-menu"
+                            class="inline-flex min-h-[44px] items-center gap-3 rounded-xl px-2 py-1.5 text-left transition hover:bg-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+                        >
+                            <span class="hidden text-right sm:block">
+                                <span class="block text-sm font-bold text-[#123B5D]">{{ $user->display_name }}</span>
+                                <span class="block text-xs text-[#475569]">Relawan EduConnect</span>
+                            </span>
                             @if ($user->profile_photo_path)
                                 <img src="{{ asset('storage/'.$user->profile_photo_path) }}" alt="" class="h-10 w-10 rounded-full border border-[#E2E8F0] object-cover">
                             @else
-                                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF6F4] text-sm font-bold text-[#0D9488]">{{ $initial }}</span>
+                                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF6F4] text-sm font-bold text-[#0F766E]" aria-hidden="true">{{ $initial }}</span>
                             @endif
-                        </a>
-                        <form method="POST" action="{{ route('logout') }}" class="lg:hidden">
-                            @csrf
-                            <button type="submit" class="rounded-lg border border-[#E2E8F0] px-3 py-2 text-xs font-semibold text-[#64748B] hover:border-red-200 hover:text-red-600">Keluar</button>
-                        </form>
+                            <svg
+                                id="volunteer-profile-chevron"
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-4 w-4 text-[#475569] transition-transform duration-150"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+
+                        <div
+                            id="volunteer-profile-menu"
+                            role="menu"
+                            aria-labelledby="volunteer-profile-trigger"
+                            class="absolute right-0 z-50 mt-2 hidden w-60 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-lg"
+                        >
+                            <div class="border-b border-[#E2E8F0] px-3 py-2.5">
+                                <p class="truncate text-sm font-bold text-[#123B5D]">{{ $user->display_name }}</p>
+                                <p class="truncate text-xs text-[#475569]">{{ $user->email }}</p>
+                            </div>
+
+                            <form method="POST" action="{{ route('logout') }}" class="mt-1.5">
+                                @csrf
+                                <button
+                                    type="submit"
+                                    role="menuitem"
+                                    class="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M10 17l5-5-5-5" />
+                                        <path d="M15 12H3" />
+                                        <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" />
+                                    </svg>
+                                    <span>Keluar dari akun</span>
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
 
@@ -176,4 +221,41 @@
             </main>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('volunteer-profile-dropdown');
+            const trigger = document.getElementById('volunteer-profile-trigger');
+            const menu = document.getElementById('volunteer-profile-menu');
+            const chevron = document.getElementById('volunteer-profile-chevron');
+
+            if (!container || !trigger || !menu) return;
+
+            function setMenuOpen(isOpen) {
+                menu.classList.toggle('hidden', !isOpen);
+                trigger.setAttribute('aria-expanded', String(isOpen));
+                if (chevron) {
+                    chevron.classList.toggle('rotate-180', isOpen);
+                }
+            }
+
+            trigger.addEventListener('click', function () {
+                const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+                setMenuOpen(!isExpanded);
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!container.contains(event.target)) {
+                    setMenuOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') {
+                    setMenuOpen(false);
+                    trigger.focus();
+                }
+            });
+        });
+    </script>
 </div>

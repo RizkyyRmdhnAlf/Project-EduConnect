@@ -170,7 +170,7 @@
                             id="student-profile-menu"
                             role="menu"
                             aria-labelledby="student-profile-trigger"
-                            class="hidden absolute right-0 z-30 mt-2 w-60 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-lg"
+                            class="hidden absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-lg"
                         >
                             <div class="border-b border-[#E2E8F0] px-3 py-2.5">
                                 <p class="truncate text-sm font-bold text-[#123B5D]">{{ $user->display_name }}</p>
