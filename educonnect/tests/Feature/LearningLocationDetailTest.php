@@ -171,65 +171,65 @@ class LearningLocationDetailTest extends TestCase
             ->assertDontSee('Perpustakaan Komunitas Cendekia');
     }
 
-    public function test_directory_filters_by_city_district_and_price_together(): void
+    public function test_directory_filters_by_city_subdistrict_and_price_together(): void
     {
         LearningLocation::query()->create([
-            'name' => 'Kelas Sains Kabupaten Bandung',
-            'slug' => 'kelas-sains-kabupaten-bandung',
+            'name' => 'Kelas Sains Telanaipura',
+            'slug' => 'kelas-sains-telanaipura',
             'category' => 'Bimbingan Belajar',
-            'location' => 'Kabupaten Bandung, Jawa Barat',
-            'city' => 'Bandung',
-            'public_address' => 'Jl. Pendidikan No. 12',
+            'location' => 'Telanaipura, Kota Jambi',
+            'city' => 'Kota Jambi',
+            'public_address' => 'Jl. Pendidikan No. 12, Kec. Telanaipura, Kota Jambi',
             'description' => 'Kelas sains untuk pelajar.',
             'cost_info' => 'Rp50.000 per sesi',
             'is_free' => false,
         ]);
 
         LearningLocation::query()->create([
-            'name' => 'Rumah Baca Gratis Kabupaten Bandung',
-            'slug' => 'rumah-baca-gratis-kabupaten-bandung',
+            'name' => 'Rumah Baca Gratis Telanaipura',
+            'slug' => 'rumah-baca-gratis-telanaipura',
             'category' => 'Rumah Belajar',
-            'location' => 'Kabupaten Bandung, Jawa Barat',
-            'city' => 'Bandung',
-            'public_address' => 'Jl. Literasi No. 8',
+            'location' => 'Telanaipura, Kota Jambi',
+            'city' => 'Kota Jambi',
+            'public_address' => 'Jl. Literasi No. 8, Kec. Telanaipura, Kota Jambi',
             'description' => 'Ruang baca gratis untuk pelajar.',
             'cost_info' => 'Gratis',
             'is_free' => true,
         ]);
 
         LearningLocation::query()->create([
-            'name' => 'Kelas Sains Kota Bogor',
-            'slug' => 'kelas-sains-kota-bogor',
+            'name' => 'Kelas Sains Maro Sebo',
+            'slug' => 'kelas-sains-maro-sebo',
             'category' => 'Bimbingan Belajar',
-            'location' => 'Kota Bogor, Jawa Barat',
-            'city' => 'Bogor',
-            'public_address' => 'Jl. Pendidikan No. 2',
+            'location' => 'Maro Sebo, Muaro Jambi',
+            'city' => 'Muaro Jambi',
+            'public_address' => 'Jl. Pendidikan No. 2, Kec. Maro Sebo, Muaro Jambi',
             'description' => 'Kelas sains untuk pelajar.',
             'cost_info' => 'Rp50.000 per sesi',
             'is_free' => false,
         ]);
 
         $this->get(route('learning-places.index', [
-            'kota' => 'Bandung',
-            'kabupaten' => 'Kabupaten Bandung',
+            'kota' => 'Kota Jambi',
+            'kecamatan' => 'Telanaipura',
             'harga' => 'berbayar',
         ]))
             ->assertOk()
-            ->assertSee('Kelas Sains Kabupaten Bandung')
-            ->assertDontSee('Rumah Baca Gratis Kabupaten Bandung')
-            ->assertDontSee('Kelas Sains Kota Bogor')
+            ->assertSee('Kelas Sains Telanaipura')
+            ->assertDontSee('Rumah Baca Gratis Telanaipura')
+            ->assertDontSee('Kelas Sains Maro Sebo')
             ->assertSee('name="kota"', false)
-            ->assertSee('name="kabupaten"', false)
+            ->assertSee('name="kecamatan"', false)
             ->assertSee('name="harga"', false);
 
         $this->get(route('learning-places.index', [
-            'kota' => 'Bandung',
-            'kabupaten' => 'Kabupaten Bandung',
+            'kota' => 'Kota Jambi',
+            'kecamatan' => 'Telanaipura',
             'harga' => 'gratis',
         ]))
             ->assertOk()
-            ->assertSee('Rumah Baca Gratis Kabupaten Bandung')
-            ->assertDontSee('Kelas Sains Kabupaten Bandung')
-            ->assertDontSee('Kelas Sains Kota Bogor');
+            ->assertSee('Rumah Baca Gratis Telanaipura')
+            ->assertDontSee('Kelas Sains Telanaipura')
+            ->assertDontSee('Kelas Sains Maro Sebo');
     }
 }

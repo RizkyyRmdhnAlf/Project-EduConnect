@@ -29,6 +29,7 @@ class LearningPlaceController extends Controller
             'q' => ['nullable', 'string', 'max:255'],
             'lokasi' => ['nullable', 'string', 'max:100'],
             'kota' => ['nullable', 'string', 'max:100'],
+            'kecamatan' => ['nullable', 'string', 'max:100'],
             'kabupaten' => ['nullable', 'string', 'max:100'],
             'harga' => ['nullable', 'in:gratis,berbayar'],
         ]);
@@ -36,7 +37,7 @@ class LearningPlaceController extends Controller
         $keyword = trim((string) ($filters['q'] ?? ''));
         $locationFilter = trim((string) ($filters['lokasi'] ?? ''));
         $cityFilter = trim((string) ($filters['kota'] ?? ''));
-        $districtFilter = trim((string) ($filters['kabupaten'] ?? ''));
+        $subdistrictFilter = trim((string) ($filters['kecamatan'] ?? $filters['kabupaten'] ?? ''));
         $priceFilter = $filters['harga'] ?? '';
 
         if ($keyword !== '') {
@@ -75,12 +76,12 @@ class LearningPlaceController extends Controller
             });
         }
 
-        if ($districtFilter !== '') {
-            $districtNeedle = Str::lower($districtFilter);
-            $learningPlaces = $learningPlaces->filter(function (array $place) use ($districtNeedle): bool {
-                $districtText = Str::lower(($place['location'] ?? '').' '.($place['address'] ?? ''));
+        if ($subdistrictFilter !== '') {
+            $subdistrictNeedle = Str::lower($subdistrictFilter);
+            $learningPlaces = $learningPlaces->filter(function (array $place) use ($subdistrictNeedle): bool {
+                $subdistrictText = Str::lower(($place['location'] ?? '').' '.($place['address'] ?? ''));
 
-                return str_contains($districtText, $districtNeedle);
+                return str_contains($subdistrictText, $subdistrictNeedle);
             });
         }
 
@@ -97,7 +98,7 @@ class LearningPlaceController extends Controller
             'keyword' => $keyword,
             'locationFilter' => $locationFilter,
             'cityFilter' => $cityFilter,
-            'districtFilter' => $districtFilter,
+            'subdistrictFilter' => $subdistrictFilter,
             'priceFilter' => $priceFilter,
         ]);
     }

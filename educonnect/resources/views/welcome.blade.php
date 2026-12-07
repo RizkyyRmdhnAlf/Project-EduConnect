@@ -204,35 +204,33 @@
                                 />
                             </div>
 
+                            @php
+                                $cityOptions = ['' => 'Semua kota'];
+                                foreach ($locations as $city) {
+                                    $cityOptions[$city] = $city;
+                                }
+                            @endphp
+
                             <div class="sm:col-span-3">
-                                <label for="search-location" class="mb-1.5 block text-xs font-semibold text-[#334155]">
-                                    Kota
-                                </label>
-                                <select
+                                <x-custom-select
                                     id="search-location"
                                     name="kota"
-                                    class="min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2 text-sm font-medium text-[#123B5D] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
-                                >
-                                    <option value="">Semua kota</option>
-                                    @foreach($locations as $city)
-                                        <option value="{{ $city }}">{{ $city }}</option>
-                                    @endforeach
-                                </select>
+                                    label="Kota"
+                                    :options="$cityOptions"
+                                    selected=""
+                                    placeholder="Semua kota"
+                                />
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label for="search-price" class="mb-1.5 block text-xs font-semibold text-[#334155]">
-                                    Biaya
-                                </label>
-                                <select
+                                <x-custom-select
                                     id="search-price"
                                     name="harga"
-                                    class="min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2 text-sm font-medium text-[#123B5D] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
-                                >
-                                    <option value="">Semua biaya</option>
-                                    <option value="gratis">Gratis</option>
-                                    <option value="berbayar">Berbayar</option>
-                                </select>
+                                    label="Biaya"
+                                    :options="['' => 'Semua biaya', 'gratis' => 'Gratis', 'berbayar' => 'Berbayar']"
+                                    selected=""
+                                    placeholder="Semua biaya"
+                                />
                             </div>
 
                             <div class="sm:col-span-2">
