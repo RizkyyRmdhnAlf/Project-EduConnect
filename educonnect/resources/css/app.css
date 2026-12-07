@@ -28,6 +28,17 @@
         font-family: var(--font-sans);
     }
 
+    ::selection {
+        background-color: #0F766E;
+        color: #FFFFFF;
+    }
+
+    .selection-on-dark::selection,
+    .selection-on-dark ::selection {
+        background-color: #FFFFFF;
+        color: #123B5D;
+    }
+
     a[href],
     button:not(:disabled),
     summary,

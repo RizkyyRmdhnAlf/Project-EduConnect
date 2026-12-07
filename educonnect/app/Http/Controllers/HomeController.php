@@ -34,7 +34,7 @@ class HomeController extends Controller
             ->sort()
             ->values();
 
-        $featuredPlaces = $verifiedPlaces->take(3)->values();
+        $featuredPlaces = $verifiedPlaces->take(4)->values();
         $heroPlace = $featuredPlaces->first();
 
         return view('welcome', [

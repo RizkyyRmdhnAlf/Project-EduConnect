@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Masuk ke akun EduConnect untuk mengelola ruang belajar, menawarkan bantuan relawan, atau melaporkan kebutuhan pendidikan.">
 
-        <title>Masuk — EduConnect</title>
+        <title>Masuk - EduConnect</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
