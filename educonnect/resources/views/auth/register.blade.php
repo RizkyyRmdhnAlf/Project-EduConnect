@@ -8,7 +8,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="Daftar akun EduConnect sebagai Pelajar, Relawan/Komunitas, atau Pengelola Tempat Belajar.">
 
-        <title>Registrasi Akun — EduConnect</title>
+        <title>Registrasi Akun - EduConnect</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])

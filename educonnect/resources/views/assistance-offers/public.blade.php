@@ -4,12 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Penawaran Bantuan Relawan - EduConnect</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body class="min-h-screen bg-[#F8FAFC]">
-    <x-app-shell active="laporan" student-active="offers" student-title="Penawaran Bantuan" main-class="mx-auto max-w-5xl px-6 py-10">
+    <x-app-shell active="bantuan" student-active="offers" student-title="Penawaran Bantuan" main-class="mx-auto max-w-5xl px-6 py-10">
         <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
                 <span class="text-sm font-semibold tracking-wider text-[#14B8A6]">DUKUNGAN RELAWAN</span>
