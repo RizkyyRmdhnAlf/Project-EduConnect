@@ -66,12 +66,6 @@
             >
                 Bantuan
             </a>
-            <a
-                href="{{ route('register', ['role' => 'relawan']) }}"
-                class="inline-flex min-h-[44px] items-center rounded-lg px-1 text-sm font-medium text-[#334155] transition-colors duration-200 hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
-            >
-                Jadi Relawan
-            </a>
         </nav>
 
         {{-- Aksi Kanan Desktop --}}
@@ -188,12 +182,6 @@
                 @if($active === 'bantuan') aria-current="page" @endif
             >
                 <span>Bantuan</span>
-            </a>
-            <a
-                href="{{ route('register', ['role' => 'relawan']) }}"
-                class="mobile-nav-link flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2.5 text-base font-medium text-[#334155] transition-colors hover:bg-[#F8FAFC] hover:text-[#123B5D]"
-            >
-                <span>Jadi Relawan</span>
             </a>
         </nav>
 
