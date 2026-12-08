@@ -26,79 +26,121 @@
             defer
         ></script>
     </head>
-    <body class="flex min-h-screen flex-col bg-[#F8FAFC] font-sans text-[#334155] antialiased selection:bg-[#14B8A6]/20 selection:text-[#123B5D]">
+    <body class="min-h-screen bg-white font-sans text-[#334155] antialiased">
         <a
             href="#main-content"
-            class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:bg-[#123B5D] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#14B8A6]"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:bg-[#123B5D] focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
         >
             Lewati ke konten utama
         </a>
 
-        <x-navbar active="register" />
+        <main id="main-content" class="grid min-h-screen grid-cols-1 lg:grid-cols-12">
+            {{-- Panel Kiri Sticky Full-Height Visual (Selaras Halaman Login) --}}
+            <div class="selection-on-dark relative hidden overflow-hidden bg-[#123B5D] lg:sticky lg:top-0 lg:col-span-5 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:p-10">
+                <img
+                    src="{{ asset('images/login-community.jpg') }}"
+                    alt="Suasana presentasi dan belajar bersama komunitas EduConnect"
+                    width="768"
+                    height="1024"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="absolute inset-0 h-full w-full object-cover object-center"
+                />
+                <div
+                    class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B2239]/92 via-[#0B2239]/40 to-[#0B2239]/60"
+                    aria-hidden="true"
+                ></div>
 
-        <main id="main-content" class="flex-1 py-12 sm:py-16 lg:py-20">
-            <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-                {{-- Header Registrasi --}}
-                <div class="text-center">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-[#14B8A6]/25 bg-[#EAF6F4] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[#0D9488]">
-                        <span class="h-2 w-2 rounded-full bg-[#14B8A6]" aria-hidden="true"></span>
-                        <span>Bergabung Bersama Komunitas</span>
-                    </div>
-                    <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-[#123B5D] sm:text-4xl">
-                        Buat Akun EduConnect Anda
-                    </h1>
-                    <p class="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#334155]">
-                        Pilih peran yang sesuai dengan tujuan Anda. Formulir pendaftaran akan menyesuaikan kebutuhan informasi berdasarkan peran yang dipilih.
-                    </p>
+                <div class="relative">
+                    <a
+                        href="{{ route('home') }}"
+                        class="inline-flex min-h-[44px] items-center gap-2 rounded-xl text-sm font-semibold text-[#E2E8F0] transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m12 19-7-7 7-7" />
+                            <path d="M19 12H5" />
+                        </svg>
+                        <span>Kembali ke Beranda</span>
+                    </a>
                 </div>
 
-                {{-- Form Card --}}
-                <div class="mt-10 overflow-hidden rounded-3xl border border-[#E2E8F0] bg-white p-6 shadow-xl shadow-[#123B5D]/5 sm:p-10 lg:p-12">
+                <div class="relative max-w-md">
+                    <p class="text-xs font-semibold text-[#E2E8F0]">
+                        Pendidikan tumbuh dari koneksi
+                    </p>
+                    <p class="mt-2 text-2xl font-extrabold leading-snug tracking-tight text-white xl:text-3xl">
+                        Bergabung bersama pelajar, relawan, dan pengelola ruang belajar.
+                    </p>
+                </div>
+            </div>
+
+            {{-- Panel Kanan Form Registrasi --}}
+            <div class="flex min-h-screen flex-col justify-center bg-white px-5 py-8 sm:px-10 lg:col-span-7 lg:px-14 lg:py-12">
+                <div class="mx-auto w-full max-w-2xl">
+                    {{-- Header Logo & Judul --}}
+                    <div class="flex items-center justify-between gap-4">
+                        <a
+                            href="{{ route('home') }}"
+                            aria-label="Beranda EduConnect"
+                            class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#123B5D] text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+                                <path d="M22 10v6" />
+                                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+                            </svg>
+                        </a>
+
+                        <a
+                            href="{{ route('home') }}"
+                            class="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#475569] transition-colors hover:text-[#123B5D] focus:outline-none focus-visible:underline lg:hidden"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m12 19-7-7 7-7" />
+                                <path d="M19 12H5" />
+                            </svg>
+                            <span>Beranda</span>
+                        </a>
+                    </div>
+
+                    <h1 class="mt-5 text-2xl font-extrabold tracking-tight text-[#123B5D] sm:text-3xl">
+                        Buat Akun EduConnect Anda
+                    </h1>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#475569]">
+                        Pilih peran yang sesuai dengan tujuan Anda. Formulir akan menyesuaikan kebutuhan informasi secara otomatis.
+                    </p>
+
                     {{-- Pesan Error Terstruktur --}}
                     @if ($errors->any())
                         <div
                             role="alert"
                             aria-live="polite"
-                            class="mb-8 rounded-2xl border border-red-200 bg-red-50/90 p-4 text-red-800"
+                            class="mt-6 rounded-xl border border-red-300 bg-red-50 p-4 text-xs text-red-900"
                         >
-                            <div class="flex items-start gap-3">
-                                <div class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <circle cx="12" cy="12" r="10" />
-                                        <line x1="12" x2="12" y1="8" y2="12" />
-                                        <line x1="12" x2="12.01" y1="16" y2="16" />
-                                    </svg>
-                                </div>
-                                <div class="text-sm">
-                                    <p class="font-bold text-red-900">Mohon periksa kembali data pendaftaran Anda</p>
-                                    <ul class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-red-700">
-                                        @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
+                            <p class="font-bold">Mohon periksa kembali data pendaftaran Anda</p>
+                            <ul class="mt-1.5 list-disc space-y-0.5 pl-4 leading-relaxed">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('register.store') }}" id="registration-form" enctype="multipart/form-data" novalidate>
+                    <form method="POST" action="{{ route('register.store') }}" id="registration-form" enctype="multipart/form-data" class="mt-7" novalidate>
                         @csrf
 
                         {{-- 1. Pemilihan Peran Pengguna (3 Role: Pelajar, Relawan, Pengelola) --}}
                         <fieldset>
-                            <legend class="text-sm font-bold uppercase tracking-wider text-[#123B5D]">
+                            <legend class="text-sm font-bold text-[#123B5D]">
                                 1. Pilih Peran Anda di EduConnect
                             </legend>
-                            <p class="mt-1 text-xs text-[#334155]/80">
-                                Pendaftaran publik tersedia untuk Pelajar, Relawan/Komunitas, dan Pengelola Tempat Belajar.
-                            </p>
 
-                            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 {{-- Role 1: Pelajar / Siswa --}}
                                 <label
                                     for="role-pelajar"
                                     data-role-card="pelajar"
-                                    class="role-card group relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-0.5"
+                                    class="role-card relative flex min-h-[44px] cursor-pointer flex-col justify-between rounded-2xl border-2 p-4 transition-colors duration-200"
                                 >
                                     <input
                                         type="radio"
@@ -110,22 +152,21 @@
                                     />
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF6F4] text-[#14B8A6]">
-                                                {{-- Lucide BookOpen Icon --}}
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF6F4] text-[#0F766E]">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M12 7v14" />
                                                     <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
                                                 </svg>
                                             </span>
-                                            <span class="role-check-badge flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E8F0]">
-                                                <span class="role-check-dot h-2.5 w-2.5 rounded-full bg-[#14B8A6] opacity-0 transition-opacity"></span>
+                                            <span class="role-check-badge flex h-5 w-5 items-center justify-center rounded-full border border-[#CBD5E1]">
+                                                <span class="role-check-dot h-2.5 w-2.5 rounded-full bg-[#0F766E] opacity-0 transition-opacity"></span>
                                             </span>
                                         </div>
-                                        <span class="mt-4 block text-base font-bold text-[#123B5D]">
+                                        <span class="mt-3 block text-sm font-bold text-[#123B5D]">
                                             Pelajar / Siswa
                                         </span>
-                                        <span class="mt-1 block text-xs leading-relaxed text-[#334155]">
-                                            Cari tempat belajar nyaman dan laporkan kebutuhan pendidikanmu.
+                                        <span class="mt-1 block text-xs leading-relaxed text-[#475569]">
+                                            Cari tempat belajar dan laporkan kebutuhanmu.
                                         </span>
                                     </div>
                                 </label>
@@ -134,7 +175,7 @@
                                 <label
                                     for="role-relawan"
                                     data-role-card="relawan"
-                                    class="role-card group relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-0.5"
+                                    class="role-card relative flex min-h-[44px] cursor-pointer flex-col justify-between rounded-2xl border-2 p-4 transition-colors duration-200"
                                 >
                                     <input
                                         type="radio"
@@ -146,22 +187,20 @@
                                     />
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF6F4] text-[#14B8A6]">
-                                                {{-- Lucide HeartHandshake Icon --}}
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF6F4] text-[#0F766E]">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-                                                    <path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66" />
                                                 </svg>
                                             </span>
-                                            <span class="role-check-badge flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E8F0]">
-                                                <span class="role-check-dot h-2.5 w-2.5 rounded-full bg-[#14B8A6] opacity-0 transition-opacity"></span>
+                                            <span class="role-check-badge flex h-5 w-5 items-center justify-center rounded-full border border-[#CBD5E1]">
+                                                <span class="role-check-dot h-2.5 w-2.5 rounded-full bg-[#0F766E] opacity-0 transition-opacity"></span>
                                             </span>
                                         </div>
-                                        <span class="mt-4 block text-base font-bold text-[#123B5D]">
+                                        <span class="mt-3 block text-sm font-bold text-[#123B5D]">
                                             Relawan / Komunitas
                                         </span>
-                                        <span class="mt-1 block text-xs leading-relaxed text-[#334155]">
-                                            Tawarkan bantuan mengajar, pendampingan, atau sumber belajar.
+                                        <span class="mt-1 block text-xs leading-relaxed text-[#475569]">
+                                            Tawarkan bimbingan atau sumber belajar.
                                         </span>
                                     </div>
                                 </label>
@@ -170,7 +209,7 @@
                                 <label
                                     for="role-pengelola"
                                     data-role-card="pengelola"
-                                    class="role-card group relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 transition-all duration-200 hover:-translate-y-0.5"
+                                    class="role-card relative flex min-h-[44px] cursor-pointer flex-col justify-between rounded-2xl border-2 p-4 transition-colors duration-200"
                                 >
                                     <input
                                         type="radio"
@@ -182,9 +221,8 @@
                                     />
                                     <div>
                                         <div class="flex items-center justify-between">
-                                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF6F4] text-[#14B8A6]">
-                                                {{-- Lucide Building2 Icon --}}
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF6F4] text-[#0F766E]">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                     <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" />
                                                     <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" />
                                                     <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" />
@@ -194,49 +232,45 @@
                                                     <path d="M10 18h4" />
                                                 </svg>
                                             </span>
-                                            <span class="role-check-badge flex h-5 w-5 items-center justify-center rounded-full border border-[#E2E8F0]">
-                                                <span class="role-check-dot h-2.5 w-2.5 rounded-full bg-[#14B8A6] opacity-0 transition-opacity"></span>
+                                            <span class="role-check-badge flex h-5 w-5 items-center justify-center rounded-full border border-[#CBD5E1]">
+                                                <span class="role-check-dot h-2.5 w-2.5 rounded-full bg-[#0F766E] opacity-0 transition-opacity"></span>
                                             </span>
                                         </div>
-                                        <span class="mt-4 block text-base font-bold text-[#123B5D]">
+                                        <span class="mt-3 block text-sm font-bold text-[#123B5D]">
                                             Pengelola Tempat Belajar
                                         </span>
-                                        <span class="mt-1 block text-xs leading-relaxed text-[#334155]">
-                                            Daftarkan dan kelola rumah baca, perpustakaan, atau ruang komunitas.
+                                        <span class="mt-1 block text-xs leading-relaxed text-[#475569]">
+                                            Daftarkan dan kelola ruang belajarmu.
                                         </span>
                                     </div>
                                 </label>
                             </div>
                             @error('role')
-                                <p class="mt-2 text-xs font-medium text-red-600">{{ $message }}</p>
+                                <p class="mt-2 text-xs font-medium text-red-700">{{ $message }}</p>
                             @enderror
                         </fieldset>
 
-                        {{-- Banner Kontekstual yang Berubah Sesuai Role --}}
-                        <div class="mt-6 flex items-center justify-between gap-4 rounded-2xl border border-[#14B8A6]/25 bg-[#EAF6F4]/70 px-5 py-3.5">
-                            <div class="flex items-center gap-3">
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#14B8A6] text-white">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-                                        <path d="m9 12 2 2 4-4" />
-                                    </svg>
-                                </span>
-                                <p id="role-context-banner" class="text-xs font-medium text-[#123B5D] sm:text-sm">
-                                    Anda mendaftar sebagai <strong>Pelajar / Siswa</strong> untuk mencari ruang belajar dan melaporkan kebutuhan pendidikan.
-                                </p>
-                            </div>
+                        {{-- Banner Kontekstual Role --}}
+                        <div class="mt-4 flex items-center gap-3 rounded-xl border border-[#0F766E]/25 bg-[#EAF6F4]/70 px-4 py-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                                <path d="m9 12 2 2 4-4" />
+                            </svg>
+                            <p id="role-context-banner" class="text-xs leading-relaxed text-[#123B5D]">
+                                Anda mendaftar sebagai <strong>Pelajar / Siswa</strong> untuk mencari ruang belajar dan melaporkan kebutuhan pendidikan.
+                            </p>
                         </div>
 
-                        {{-- 2. Data Profil & Konteks Role --}}
-                        <div class="mt-8 border-t border-[#E2E8F0] pt-8">
-                            <h2 class="text-sm font-bold uppercase tracking-wider text-[#123B5D]">
+                        {{-- 2. Informasi Akun & Detail Peran --}}
+                        <div class="mt-6 border-t border-[#E2E8F0] pt-6">
+                            <h2 class="text-sm font-bold text-[#123B5D]">
                                 2. Informasi Akun &amp; Detail Peran
                             </h2>
 
-                            <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                                {{-- Nama Lengkap / Komunitas / Pengelola (display_name di ERD) --}}
+                            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                {{-- Nama Lengkap --}}
                                 <div>
-                                    <label for="display_name" id="label-display-name" class="block text-sm font-semibold text-[#123B5D]">
+                                    <label for="display_name" id="label-display-name" class="block text-xs font-semibold text-[#475569]">
                                         Nama Lengkap Pelajar
                                     </label>
                                     <input
@@ -246,21 +280,21 @@
                                         value="{{ old('display_name') }}"
                                         required
                                         autocomplete="name"
-                                        placeholder="Contoh: Nadia Putri"
+                                        placeholder="Nama lengkap kamu"
                                         @class([
-                                            'mt-2 w-full rounded-xl border px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:bg-white focus:outline-none focus:ring-2',
-                                            'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/20' => $errors->has('display_name'),
-                                            'border-[#E2E8F0] bg-[#F8FAFC] focus:border-[#14B8A6] focus:ring-[#14B8A6]/20' => ! $errors->has('display_name'),
+                                            'mt-1.5 min-h-[44px] w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:bg-white focus:outline-none focus:ring-2',
+                                            'border-red-600 bg-red-50/40 focus:border-red-600 focus:ring-red-600/20' => $errors->has('display_name'),
+                                            'border-[#64748B] bg-[#F1F5F9]/70 focus:border-[#0F766E] focus:ring-[#0F766E]/25' => ! $errors->has('display_name'),
                                         ])
                                     />
                                     @error('display_name')
-                                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                     @enderror
                                 </div>
 
                                 {{-- Email --}}
                                 <div>
-                                    <label for="email" class="block text-sm font-semibold text-[#123B5D]">
+                                    <label for="email" class="block text-xs font-semibold text-[#475569]">
                                         Alamat Email
                                     </label>
                                     <input
@@ -272,19 +306,19 @@
                                         autocomplete="email"
                                         placeholder="nama@email.com"
                                         @class([
-                                            'mt-2 w-full rounded-xl border px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:bg-white focus:outline-none focus:ring-2',
-                                            'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/20' => $errors->has('email'),
-                                            'border-[#E2E8F0] bg-[#F8FAFC] focus:border-[#14B8A6] focus:ring-[#14B8A6]/20' => ! $errors->has('email'),
+                                            'mt-1.5 min-h-[44px] w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:bg-white focus:outline-none focus:ring-2',
+                                            'border-red-600 bg-red-50/40 focus:border-red-600 focus:ring-red-600/20' => $errors->has('email'),
+                                            'border-[#64748B] bg-[#F1F5F9]/70 focus:border-[#0F766E] focus:ring-[#0F766E]/25' => ! $errors->has('email'),
                                         ])
                                     />
                                     @error('email')
-                                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                     @enderror
                                 </div>
 
-                                {{-- Field Dinamis Sesuai Role: Asal Sekolah / Fokus Relawan / Nama Tempat Belajar --}}
+                                {{-- Institusi / Bidang / Nama Tempat --}}
                                 <div>
-                                    <label for="institution" id="label-institution" class="block text-sm font-semibold text-[#123B5D]">
+                                    <label for="institution" id="label-institution" class="block text-xs font-semibold text-[#475569]">
                                         Asal Sekolah / Jenjang Pendidikan
                                     </label>
                                     <input
@@ -293,25 +327,25 @@
                                         name="institution"
                                         value="{{ old('institution') }}"
                                         required
-                                        placeholder="Contoh: SMAN 70 Jakarta (Kelas 11)"
+                                        placeholder="SMAN 1 Kota Jambi (Kelas 11)"
                                         @class([
-                                            'mt-2 w-full rounded-xl border px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:bg-white focus:outline-none focus:ring-2',
-                                            'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/20' => $errors->has('institution'),
-                                            'border-[#E2E8F0] bg-[#F8FAFC] focus:border-[#14B8A6] focus:ring-[#14B8A6]/20' => ! $errors->has('institution'),
+                                            'mt-1.5 min-h-[44px] w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:bg-white focus:outline-none focus:ring-2',
+                                            'border-red-600 bg-red-50/40 focus:border-red-600 focus:ring-red-600/20' => $errors->has('institution'),
+                                            'border-[#64748B] bg-[#F1F5F9]/70 focus:border-[#0F766E] focus:ring-[#0F766E]/25' => ! $errors->has('institution'),
                                         ])
                                     />
-                                    <p id="hint-institution" class="mt-1 text-xs text-[#334155]/75">
+                                    <p id="hint-institution" class="mt-1 text-xs text-[#475569]">
                                         Cantumkan sekolah, kampus, atau jenjang pendidikan Anda saat ini.
                                     </p>
                                     @error('institution')
-                                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                     @enderror
                                 </div>
 
                                 {{-- Lokasi / Kota --}}
                                 <div>
-                                    <label for="location" id="label-location" class="block text-sm font-semibold text-[#123B5D]">
-                                        Kota / Domisili Belajar
+                                    <label for="location" id="label-location" class="block text-xs font-semibold text-[#475569]">
+                                        Kota / Kabupaten Domisili
                                     </label>
                                     <input
                                         id="location"
@@ -319,51 +353,52 @@
                                         name="location"
                                         value="{{ old('location') }}"
                                         required
-                                        placeholder="Contoh: Jakarta Selatan"
+                                        placeholder="Kota Jambi"
                                         @class([
-                                            'mt-2 w-full rounded-xl border px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:bg-white focus:outline-none focus:ring-2',
-                                            'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/20' => $errors->has('location'),
-                                            'border-[#E2E8F0] bg-[#F8FAFC] focus:border-[#14B8A6] focus:ring-[#14B8A6]/20' => ! $errors->has('location'),
+                                            'mt-1.5 min-h-[44px] w-full rounded-xl border px-3.5 py-2.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:bg-white focus:outline-none focus:ring-2',
+                                            'border-red-600 bg-red-50/40 focus:border-red-600 focus:ring-red-600/20' => $errors->has('location'),
+                                            'border-[#64748B] bg-[#F1F5F9]/70 focus:border-[#0F766E] focus:ring-[#0F766E]/25' => ! $errors->has('location'),
                                         ])
                                     />
                                     @error('location')
-                                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                     @enderror
                                 </div>
 
                                 {{-- Bio / Deskripsi Dinamis --}}
                                 <div class="sm:col-span-2">
-                                    <label for="bio" id="label-bio" class="block text-sm font-semibold text-[#123B5D]">
+                                    <label for="bio" id="label-bio" class="block text-xs font-semibold text-[#475569]">
                                         Kebutuhan Belajar Utama (Opsional)
                                     </label>
                                     <textarea
                                         id="bio"
                                         name="bio"
-                                        rows="3"
-                                        placeholder="Ceritakan singkat fasilitas ruang belajar atau pendampingan yang sedang kamu butuhkan..."
-                                        class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:border-[#14B8A6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                        rows="2"
+                                        placeholder="Ceritakan singkat fasilitas ruang belajar atau pendampingan yang sedang kamu butuhkan"
+                                        class="mt-1.5 w-full rounded-xl border border-[#64748B] bg-[#F1F5F9]/70 px-3.5 py-2.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
                                     >{{ old('bio') }}</textarea>
                                     @error('bio')
-                                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                     @enderror
                                 </div>
 
+                                {{-- Detail Khusus Pengelola Tempat Belajar --}}
                                 <div
                                     id="manager-place-fields"
                                     @class([
-                                        'mt-6 grid grid-cols-1 gap-5 rounded-2xl border border-[#14B8A6]/25 bg-[#EAF6F4]/40 p-5 sm:grid-cols-2',
+                                        'grid grid-cols-1 gap-4 rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-5 sm:col-span-2 sm:grid-cols-2',
                                         'hidden' => $currentRole !== 'pengelola',
                                     ])
                                 >
                                     <div class="sm:col-span-2">
                                         <h3 class="text-sm font-bold text-[#123B5D]">Detail tempat belajar</h3>
-                                        <p class="mt-1 text-xs leading-relaxed text-[#334155]/80">
+                                        <p class="mt-1 text-xs leading-relaxed text-[#475569]">
                                             Tempat ini akan dikirim ke admin untuk diverifikasi sebelum tampil di direktori.
                                         </p>
                                     </div>
 
                                     <div class="sm:col-span-2">
-                                        <label for="place_address" class="block text-sm font-semibold text-[#123B5D]">
+                                        <label for="place_address" class="block text-xs font-semibold text-[#475569]">
                                             Alamat lengkap tempat belajar
                                         </label>
                                         <input
@@ -373,54 +408,55 @@
                                             value="{{ old('place_address') }}"
                                             maxlength="1200"
                                             placeholder="Nama jalan, nomor, kelurahan, dan kecamatan"
-                                            class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#123B5D] placeholder:text-[#334155]/50 focus:border-[#14B8A6] focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                            class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2.5 text-sm text-[#123B5D] placeholder:text-[#64748B] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
                                         />
                                         @error('place_address')
-                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                         @enderror
                                     </div>
 
-                                    <div>
-                                        <label for="place_image" class="block text-sm font-semibold text-[#123B5D]">
-                                            Foto tempat belajar <span class="font-normal text-[#334155]/70">(opsional)</span>
+                                    <div class="sm:col-span-2">
+                                        <label for="place_image" class="block text-xs font-semibold text-[#475569]">
+                                            Foto tempat belajar (opsional)
                                         </label>
                                         <input
                                             id="place_image"
                                             type="file"
                                             name="place_image"
                                             accept="image/jpeg,image/png,image/webp"
-                                            class="mt-2 block w-full rounded-xl border border-[#E2E8F0] bg-white text-sm file:mr-3 file:border-0 file:bg-[#EAF6F4] file:px-4 file:py-3 file:font-semibold file:text-[#0D9488]"
+                                            class="mt-1.5 block min-h-[44px] w-full overflow-hidden rounded-xl border border-[#64748B] bg-white text-xs text-[#334155] file:mr-4 file:min-h-[44px] file:cursor-pointer file:border-0 file:border-r file:border-[#E2E8F0] file:bg-[#EAF6F4] file:px-4 file:font-semibold file:text-[#0F766E] hover:file:bg-[#D1EFEA] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
                                         />
-                                        <p class="mt-1 text-xs text-[#334155]/70">JPG, PNG, atau WEBP, maksimal 3 MB.</p>
+                                        <p class="mt-1.5 text-xs text-[#475569]">JPG, PNG, atau WEBP, maksimal 3 MB.</p>
                                         @error('place_image')
-                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                         @enderror
-                                        <img id="place-image-preview" class="mt-3 hidden max-h-48 w-full rounded-xl object-cover" alt="Pratinjau foto tempat belajar">
-                                    </div>
-
-                                    <div class="flex items-end">
-                                        <button
-                                            type="button"
-                                            id="use-current-location"
-                                            class="w-full rounded-xl border border-[#14B8A6]/40 bg-white px-4 py-3 text-sm font-semibold text-[#0D9488] transition hover:bg-[#EAF6F4]"
-                                        >
-                                            Gunakan lokasi perangkat
-                                        </button>
+                                        <img id="place-image-preview" width="640" height="400" class="mt-3 hidden aspect-[16/10] w-full rounded-xl object-cover" alt="Pratinjau foto tempat belajar">
                                     </div>
 
                                     <div class="sm:col-span-2">
-                                        <div class="mb-2 flex flex-wrap items-end justify-between gap-2">
+                                        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                                             <div>
-                                                <label class="block text-sm font-semibold text-[#123B5D]">Pilih titik pada peta</label>
-                                                <p class="mt-1 text-xs text-[#334155]/70">Klik peta untuk menandai lokasi, atau geser penanda.</p>
+                                                <p class="text-xs font-semibold text-[#475569]">Pilih titik pada peta</p>
+                                                <p class="mt-0.5 text-xs text-[#475569]">Klik peta untuk menandai lokasi, atau geser penanda.</p>
                                             </div>
+                                            <button
+                                                type="button"
+                                                id="use-current-location"
+                                                class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl border border-[#64748B] bg-white px-4 py-2 text-xs font-semibold text-[#123B5D] transition-colors hover:border-[#0F766E] hover:bg-[#EAF6F4] hover:text-[#0F766E] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                                            >
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-[#0F766E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" />
+                                                    <circle cx="12" cy="10" r="3" />
+                                                </svg>
+                                                <span>Gunakan lokasi perangkat</span>
+                                            </button>
                                         </div>
-                                        <div id="location-picker-map" class="h-72 overflow-hidden rounded-xl border border-[#E2E8F0] bg-slate-100" role="application" aria-label="Peta untuk memilih lokasi tempat belajar"></div>
-                                        <p id="location-map-error" class="mt-2 hidden text-xs font-medium text-red-600" role="alert"></p>
+                                        <div id="location-picker-map" class="mt-3 h-64 overflow-hidden rounded-xl border border-[#CBD5E1] bg-slate-100" role="application" aria-label="Peta untuk memilih lokasi tempat belajar"></div>
+                                        <p id="location-map-error" class="mt-2 hidden text-xs font-medium text-red-700" role="alert"></p>
                                     </div>
 
                                     <div>
-                                        <label for="latitude" class="block text-sm font-semibold text-[#123B5D]">Lintang (latitude)</label>
+                                        <label for="latitude" class="block text-xs font-semibold text-[#475569]">Lintang (latitude)</label>
                                         <input
                                             id="latitude"
                                             type="number"
@@ -429,14 +465,14 @@
                                             min="-90"
                                             max="90"
                                             step="any"
-                                            class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#123B5D] focus:border-[#14B8A6] focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                            class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2.5 text-sm text-[#123B5D] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
                                         />
                                         @error('latitude')
-                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                         @enderror
                                     </div>
                                     <div>
-                                        <label for="longitude" class="block text-sm font-semibold text-[#123B5D]">Bujur (longitude)</label>
+                                        <label for="longitude" class="block text-xs font-semibold text-[#475569]">Bujur (longitude)</label>
                                         <input
                                             id="longitude"
                                             type="number"
@@ -445,20 +481,20 @@
                                             min="-180"
                                             max="180"
                                             step="any"
-                                            class="mt-2 w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 text-sm text-[#123B5D] focus:border-[#14B8A6] focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                            class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2.5 text-sm text-[#123B5D] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
                                         />
                                         @error('longitude')
-                                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                            <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                         @enderror
                                     </div>
                                 </div>
 
                                 {{-- Kata Sandi --}}
                                 <div>
-                                    <label for="password" class="block text-sm font-semibold text-[#123B5D]">
+                                    <label for="password" class="block text-xs font-semibold text-[#475569]">
                                         Kata Sandi
                                     </label>
-                                    <div class="relative mt-2">
+                                    <div class="relative mt-1.5">
                                         <input
                                             id="password"
                                             type="password"
@@ -467,9 +503,9 @@
                                             autocomplete="new-password"
                                             placeholder="Minimal 8 karakter"
                                             @class([
-                                                'w-full rounded-xl border py-3 pr-11 pl-4 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:bg-white focus:outline-none focus:ring-2',
-                                                'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-500/20' => $errors->has('password'),
-                                                'border-[#E2E8F0] bg-[#F8FAFC] focus:border-[#14B8A6] focus:ring-[#14B8A6]/20' => ! $errors->has('password'),
+                                                'min-h-[44px] w-full rounded-xl border py-2.5 pr-11 pl-3.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:bg-white focus:outline-none focus:ring-2',
+                                                'border-red-600 bg-red-50/40 focus:border-red-600 focus:ring-red-600/20' => $errors->has('password'),
+                                                'border-[#64748B] bg-[#F1F5F9]/70 focus:border-[#0F766E] focus:ring-[#0F766E]/25' => ! $errors->has('password'),
                                             ])
                                         />
                                         <button
@@ -477,35 +513,13 @@
                                             id="toggle-password"
                                             aria-label="Tampilkan kata sandi"
                                             aria-pressed="false"
-                                            class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#334155]/60 transition hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] rounded-r-xl"
+                                            class="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center rounded-r-xl text-[#475569] transition-colors hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                                         >
-                                            <svg
-                                                id="eye-open-password"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                class="h-5 w-5"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
+                                            <svg id="eye-open-password" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
                                                 <circle cx="12" cy="12" r="3" />
                                             </svg>
-                                            <svg
-                                                id="eye-closed-password"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                class="hidden h-5 w-5"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
+                                            <svg id="eye-closed-password" xmlns="http://www.w3.org/2000/svg" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M3 3l18 18" />
                                                 <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83" />
                                                 <path d="M9.88 5.09A10.77 10.77 0 0 1 12 4.8c5.2 0 9.27 3.11 10.5 7.2a10.9 10.9 0 0 1-4.1 5.5" />
@@ -514,16 +528,16 @@
                                         </button>
                                     </div>
                                     @error('password')
-                                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-xs font-medium text-red-700">{{ $message }}</p>
                                     @enderror
                                 </div>
 
                                 {{-- Konfirmasi Kata Sandi --}}
                                 <div>
-                                    <label for="password_confirmation" class="block text-sm font-semibold text-[#123B5D]">
+                                    <label for="password_confirmation" class="block text-xs font-semibold text-[#475569]">
                                         Konfirmasi Kata Sandi
                                     </label>
-                                    <div class="relative mt-2">
+                                    <div class="relative mt-1.5">
                                         <input
                                             id="password_confirmation"
                                             type="password"
@@ -531,42 +545,20 @@
                                             required
                                             autocomplete="new-password"
                                             placeholder="Ulangi kata sandi Anda"
-                                            class="w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-3 pr-11 pl-4 text-sm text-[#123B5D] placeholder:text-[#334155]/50 transition focus:border-[#14B8A6] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#14B8A6]/20"
+                                            class="min-h-[44px] w-full rounded-xl border border-[#64748B] bg-[#F1F5F9]/70 py-2.5 pr-11 pl-3.5 text-sm text-[#123B5D] placeholder:text-[#64748B] transition-colors focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
                                         />
                                         <button
                                             type="button"
                                             id="toggle-password-confirmation"
                                             aria-label="Tampilkan konfirmasi kata sandi"
                                             aria-pressed="false"
-                                            class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#334155]/60 transition hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] rounded-r-xl"
+                                            class="absolute inset-y-0 right-0 flex min-w-[44px] items-center justify-center rounded-r-xl text-[#475569] transition-colors hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
                                         >
-                                            <svg
-                                                id="eye-open-confirmation"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                class="h-5 w-5"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
+                                            <svg id="eye-open-confirmation" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
                                                 <circle cx="12" cy="12" r="3" />
                                             </svg>
-                                            <svg
-                                                id="eye-closed-confirmation"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                class="hidden h-5 w-5"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                stroke-width="2"
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                aria-hidden="true"
-                                            >
+                                            <svg id="eye-closed-confirmation" xmlns="http://www.w3.org/2000/svg" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M3 3l18 18" />
                                                 <path d="M10.58 10.58a2 2 0 0 0 2.83 2.83" />
                                                 <path d="M9.88 5.09A10.77 10.77 0 0 1 12 4.8c5.2 0 9.27 3.11 10.5 7.2a10.9 10.9 0 0 1-4.1 5.5" />
@@ -578,38 +570,34 @@
                             </div>
                         </div>
 
-                        {{-- Tombol Submit & Info Keamanan Role --}}
-                        <div class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-[#E2E8F0] pt-6 sm:flex-row">
-                            <p class="text-xs text-[#334155]/80">
-                                Sudah memiliki akun?
-                                <a href="{{ route('login') }}" class="font-bold text-[#14B8A6] hover:underline">
-                                    Masuk di sini
-                                </a>
-                            </p>
-
+                        {{-- Tombol Submit & Tautan Masuk --}}
+                        <div class="mt-7 space-y-4">
                             <button
                                 type="submit"
                                 id="submit-register-btn"
-                                class="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#14B8A6] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-[#14B8A6]/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0D9488] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14B8A6] focus-visible:ring-offset-2 sm:w-auto"
+                                class="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-[#123B5D] px-6 py-2.5 text-sm font-bold text-white transition-colors duration-200 hover:bg-[#0F766E] active:bg-[#0D2A42] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
                             >
                                 <span id="submit-register-label">Daftar sebagai Pelajar</span>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M5 12h14" />
-                                    <path d="m12 5 7 7-7 7" />
-                                </svg>
                             </button>
+
+                            <p class="text-center text-xs text-[#475569]">
+                                Sudah memiliki akun?
+                                <a
+                                    href="{{ route('login') }}"
+                                    class="font-bold text-[#0F766E] underline underline-offset-4 transition-colors hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+                                >
+                                    Masuk di sini
+                                </a>
+                            </p>
                         </div>
                     </form>
                 </div>
             </div>
         </main>
 
-        <x-footer />
-
         @stack('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', function () {
-                // Fitur tampil/sembunyikan kata sandi dan konfirmasi kata sandi.
                 function setupPasswordToggle(inputId, buttonId, openIconId, closedIconId, showLabel, hideLabel) {
                     const passwordInput = document.getElementById(inputId);
                     const toggleButton = document.getElementById(buttonId);
@@ -624,8 +612,8 @@
                         const willShowPassword = passwordInput.type === 'password';
 
                         passwordInput.type = willShowPassword ? 'text' : 'password';
-                        eyeOpen.classList.toggle('hidden', !willShowPassword);
-                        eyeClosed.classList.toggle('hidden', willShowPassword);
+                        eyeOpen.classList.toggle('hidden', willShowPassword);
+                        eyeClosed.classList.toggle('hidden', !willShowPassword);
 
                         toggleButton.setAttribute(
                             'aria-label',
@@ -657,40 +645,40 @@
                     pelajar: {
                         banner: 'Anda mendaftar sebagai <strong>Pelajar / Siswa</strong> untuk mencari ruang belajar dan melaporkan kebutuhan pendidikan.',
                         displayNameLabel: 'Nama Lengkap Pelajar',
-                        displayNamePlaceholder: 'Contoh: Nadia Putri',
+                        displayNamePlaceholder: 'Nama lengkap kamu',
                         institutionLabel: 'Asal Sekolah / Jenjang Pendidikan',
-                        institutionPlaceholder: 'Contoh: SMAN 70 Jakarta (Kelas 11)',
+                        institutionPlaceholder: 'Nama sekolah atau jenjang pendidikan',
                         institutionHint: 'Cantumkan sekolah, kampus, atau jenjang pendidikan Anda saat ini.',
-                        locationLabel: 'Kota / Domisili Belajar',
-                        locationPlaceholder: 'Contoh: Jakarta Selatan',
+                        locationLabel: 'Kota / Kabupaten Domisili',
+                        locationPlaceholder: 'Kota atau kabupaten domisili',
                         bioLabel: 'Kebutuhan Belajar Utama (Opsional)',
-                        bioPlaceholder: 'Ceritakan singkat fasilitas ruang belajar atau pendampingan yang sedang kamu butuhkan...',
+                        bioPlaceholder: 'Ceritakan singkat fasilitas ruang belajar atau pendampingan yang sedang kamu butuhkan',
                         submitLabel: 'Daftar sebagai Pelajar'
                     },
                     relawan: {
                         banner: 'Anda mendaftar sebagai <strong>Relawan / Komunitas</strong> untuk menawarkan bantuan mengajar, pendampingan, atau sumber daya.',
                         displayNameLabel: 'Nama Relawan atau Komunitas',
-                        displayNamePlaceholder: 'Contoh: Raka Pratama / Komunitas Pengajar Muda',
+                        displayNamePlaceholder: 'Nama lengkap atau nama komunitas',
                         institutionLabel: 'Bidang Keahlian / Fokus Bantuan',
-                        institutionPlaceholder: 'Contoh: Pengajar Matematika, Bahasa Inggris & Donasi Buku',
+                        institutionPlaceholder: 'Bidang mengajar atau jenis bantuan',
                         institutionHint: 'Sebutkan keahlian mengajar, materi bimbingan, atau jenis dukungan yang dapat diberikan.',
                         locationLabel: 'Kota / Area Jangkauan Relawan',
-                        locationPlaceholder: 'Contoh: Bandung & Sekitarnya',
+                        locationPlaceholder: 'Kota atau area jangkauan',
                         bioLabel: 'Rencana Kontribusi & Pengalaman Singkat (Opsional)',
-                        bioPlaceholder: 'Ceritakan pengalaman kerelawanan atau jadwal ketersediaan Anda untuk mendampingi pelajar...',
+                        bioPlaceholder: 'Ceritakan pengalaman kerelawanan atau jadwal ketersediaan Anda untuk mendampingi pelajar',
                         submitLabel: 'Daftar sebagai Relawan'
                     },
                     pengelola: {
                         banner: 'Anda mendaftar sebagai <strong>Pengelola Tempat Belajar</strong>. Akun berstatus Menunggu Verifikasi sebelum dapat menggunakan fitur Pengelola.',
                         displayNameLabel: 'Nama Penanggung Jawab / Pengelola',
-                        displayNamePlaceholder: 'Contoh: Budi Santoso',
+                        displayNamePlaceholder: 'Nama penanggung jawab',
                         institutionLabel: 'Nama Ruang Belajar / Perpustakaan',
-                        institutionPlaceholder: 'Contoh: Rumah Baca Pelita Nusantara',
+                        institutionPlaceholder: 'Nama ruang belajar atau perpustakaan',
                         institutionHint: 'Nama resmi atau komunitas dari tempat belajar yang Anda kelola.',
-                        locationLabel: 'Kota / Wilayah Lokasi Belajar',
-                        locationPlaceholder: 'Contoh: Kebayoran Baru, Jakarta Selatan',
+                        locationLabel: 'Kota / Kabupaten Lokasi Belajar',
+                        locationPlaceholder: 'Kota atau kabupaten lokasi',
                         bioLabel: 'Deskripsi Singkat & Fasilitas Ruang Belajar (Opsional)',
-                        bioPlaceholder: 'Jelaskan jam operasional, fasilitas utama (Wi-Fi, Area Baca, Ruang Diskusi), dan kapasitas ruang...',
+                        bioPlaceholder: 'Jelaskan jam operasional, fasilitas utama (Wi-Fi, Area Baca, Ruang Diskusi), dan kapasitas ruang',
                         submitLabel: 'Daftar sebagai Pengelola Tempat'
                     }
                 };
@@ -762,9 +750,9 @@
                         const longitude = Number(longitudeInput.value);
                         const hasCoordinates = latitudeInput.value !== '' && longitudeInput.value !== ''
                             && Number.isFinite(latitude) && Number.isFinite(longitude);
-                        const initialPoint = hasCoordinates ? [latitude, longitude] : [-2.5, 118];
+                        const initialPoint = hasCoordinates ? [latitude, longitude] : [-1.6101, 103.6131];
 
-                        locationMap = window.L.map(mapElement).setView(initialPoint, hasCoordinates ? 15 : 5);
+                        locationMap = window.L.map(mapElement).setView(initialPoint, hasCoordinates ? 15 : 12);
                         window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                             maxZoom: 19,
                             attribution: '&copy; OpenStreetMap contributors',
@@ -861,9 +849,8 @@
                         const dot = card.querySelector('.role-check-dot');
                         const badge = card.querySelector('.role-check-badge');
 
-                        card.classList.toggle('border-[#14B8A6]', isSelected);
-                        card.classList.toggle('bg-[#EAF6F4]/35', isSelected);
-                        card.classList.toggle('shadow-md', isSelected);
+                        card.classList.toggle('border-[#0F766E]', isSelected);
+                        card.classList.toggle('bg-[#EAF6F4]/50', isSelected);
                         card.classList.toggle('border-[#E2E8F0]', !isSelected);
                         card.classList.toggle('bg-white', !isSelected);
 
@@ -872,7 +859,8 @@
                             dot.classList.toggle('opacity-0', !isSelected);
                         }
                         if (badge) {
-                            badge.classList.toggle('border-[#14B8A6]', isSelected);
+                            badge.classList.toggle('border-[#0F766E]', isSelected);
+                            badge.classList.toggle('border-[#CBD5E1]', !isSelected);
                         }
                     });
 
