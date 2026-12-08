@@ -42,6 +42,14 @@ Route::middleware(['auth', 'role:admin'])->group(function (): void {
     Route::get('/dashboard/admin', [AdminDashboardController::class, 'index'])->name('dashboard.admin');
 
     Route::prefix('dashboard/admin')->name('admin.')->group(function (): void {
+        Route::get('/tempat-belajar', [AdminDashboardController::class, 'locations'])
+            ->name('locations.index');
+        Route::get('/akun', [AdminDashboardController::class, 'accounts'])
+            ->name('accounts.index');
+        Route::get('/laporan', [AdminDashboardController::class, 'needs'])
+            ->name('needs.index');
+        Route::get('/bantuan', [AdminDashboardController::class, 'offers'])
+            ->name('offers.index');
         Route::post('/tempat-belajar/{learningLocation}/verifikasi', [AdminDashboardController::class, 'verifyLocation'])
             ->name('locations.verify');
         Route::post('/akun', [AdminDashboardController::class, 'storeAccount'])->name('accounts.store');

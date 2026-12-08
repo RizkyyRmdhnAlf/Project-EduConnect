@@ -83,6 +83,23 @@ class ProfileManagementTest extends TestCase
         }
     }
 
+    public function test_admin_profile_uses_admin_navigation_and_marks_profile_as_active(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('profile.show'))
+            ->assertOk()
+            ->assertSee('Navigasi Admin')
+            ->assertSee('id="admin-profile-trigger"', false)
+            ->assertSee('id="admin-profile-menu"', false)
+            ->assertSee('href="'.route('dashboard.admin').'"', false)
+            ->assertSee('href="'.route('admin.locations.index').'"', false)
+            ->assertSee('href="'.route('profile.show').'"', false)
+            ->assertSee('aria-current="page"', false)
+            ->assertSee('Kembali ke Dashboard Admin');
+    }
+
     public function test_relawan_visiting_shared_profile_routes_is_redirected_to_volunteer_profile(): void
     {
         $relawan = User::factory()->relawan()->create();

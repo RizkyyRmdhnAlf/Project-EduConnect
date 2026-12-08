@@ -9,7 +9,7 @@
     </head>
     <body class="min-h-screen bg-[#F8FAFC] font-sans text-[#334155] antialiased">
         <main class="mx-auto max-w-2xl px-5 py-10 sm:px-8">
-            <a href="{{ route('dashboard.admin', [], false) }}#akun" class="text-sm font-semibold text-[#0D9488] hover:underline">← Kembali ke dashboard</a>
+            <a href="{{ route('admin.accounts.index') }}" class="text-sm font-semibold text-[#0D9488] hover:underline">← Kembali ke dashboard</a>
             <div class="mt-5 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-sm sm:p-8">
                 <h1 class="text-2xl font-extrabold text-[#123B5D]">Ubah akun</h1>
                 <p class="mt-1 text-sm text-slate-600">Perbarui profil, peran, status akun, atau kata sandi.</p>
@@ -52,7 +52,7 @@
                     </label>
                     <div class="flex flex-wrap gap-3 pt-2">
                         <button class="rounded-xl bg-[#123B5D] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0D2B45]">Simpan perubahan</button>
-                        <a href="{{ route('dashboard.admin', [], false) }}#akun" class="rounded-xl border border-[#E2E8F0] px-5 py-2.5 text-sm font-semibold text-[#123B5D]">Batal</a>
+                        <a href="{{ route('admin.accounts.index') }}" class="rounded-xl border border-[#E2E8F0] px-5 py-2.5 text-sm font-semibold text-[#123B5D]">Batal</a>
                     </div>
                 </form>
             </div>

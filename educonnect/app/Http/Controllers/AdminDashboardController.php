@@ -22,63 +22,10 @@ use Illuminate\Validation\ValidationException;
 class AdminDashboardController extends Controller
 {
     /**
-     * Display administration tools and platform reports.
+     * Display the administrator summary and platform reports.
      */
-    public function index(Request $request): View
+    public function index(): View
     {
-        $accountFilters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'role' => ['nullable', Rule::in(array_map(
-                static fn (UserRole $role): string => $role->value,
-                UserRole::cases()
-            ))],
-            'account_status' => ['nullable', Rule::in([
-                User::ACCOUNT_STATUS_ACTIVE,
-                User::ACCOUNT_STATUS_PENDING_VERIFICATION,
-                'suspended',
-            ])],
-            'location_search' => ['nullable', 'string', 'max:100'],
-            'location_status' => ['nullable', Rule::in(['Menunggu', 'Terverifikasi', 'Ditolak', 'Semua'])],
-        ]);
-
-        $accountSearch = trim($accountFilters['search'] ?? '');
-        $accountsQuery = User::query();
-        $locationSearch = trim($accountFilters['location_search'] ?? '');
-        $locationStatus = $accountFilters['location_status'] ?? 'Menunggu';
-        $locationsQuery = LearningLocation::query()->with('owner');
-
-        if ($locationStatus !== 'Semua') {
-            $locationsQuery->where('publication_status', $locationStatus);
-        }
-
-        if ($locationSearch !== '') {
-            $locationsQuery->where(function (Builder $query) use ($locationSearch): void {
-                $query->where('name', 'like', "%{$locationSearch}%")
-                    ->orWhere('category', 'like', "%{$locationSearch}%")
-                    ->orWhere('location', 'like', "%{$locationSearch}%")
-                    ->orWhere('public_address', 'like', "%{$locationSearch}%")
-                    ->orWhereHas('owner', function (Builder $ownerQuery) use ($locationSearch): void {
-                        $ownerQuery->where('display_name', 'like', "%{$locationSearch}%")
-                            ->orWhere('email', 'like', "%{$locationSearch}%");
-                    });
-            });
-        }
-
-        if ($accountSearch !== '') {
-            $accountsQuery->where(function (Builder $query) use ($accountSearch): void {
-                $query->where('display_name', 'like', "%{$accountSearch}%")
-                    ->orWhere('email', 'like', "%{$accountSearch}%");
-            });
-        }
-
-        if (! empty($accountFilters['role'])) {
-            $accountsQuery->where('role', $accountFilters['role']);
-        }
-
-        if (! empty($accountFilters['account_status'])) {
-            $accountsQuery->where('account_status', $accountFilters['account_status']);
-        }
-
         $roleTotals = User::query()
             ->selectRaw('role, COUNT(*) as total')
             ->groupBy('role')
@@ -124,10 +71,10 @@ class AdminDashboardController extends Controller
             'pending_reports_count' => $reportStatusCounts[Report::STATUS_MENUNGGU],
         ];
 
-        $pendingManagerAccountsUrl = route('dashboard.admin', [
+        $pendingManagerAccountsUrl = route('admin.accounts.index', [
             'role' => UserRole::Pengelola->value,
             'account_status' => User::ACCOUNT_STATUS_PENDING_VERIFICATION,
-        ]).'#akun';
+        ]);
         $importantNotifications = collect([
             [
                 'title' => 'Akun Pengelola menunggu verifikasi',
@@ -138,7 +85,7 @@ class AdminDashboardController extends Controller
             [
                 'title' => 'Tempat belajar menunggu verifikasi',
                 'count' => $stats['pending_locations_count'],
-                'url' => '#tempat-belajar',
+                'url' => route('admin.locations.index'),
                 'action' => 'Tinjau tempat',
             ],
             [
@@ -150,13 +97,13 @@ class AdminDashboardController extends Controller
             [
                 'title' => 'Laporan kebutuhan menunggu moderasi',
                 'count' => $stats['pending_needs_count'],
-                'url' => '#laporan',
+                'url' => route('admin.needs.index'),
                 'action' => 'Tinjau kebutuhan',
             ],
             [
                 'title' => 'Tawaran bantuan perlu tindak lanjut',
                 'count' => $stats['pending_offers_count'],
-                'url' => '#bantuan',
+                'url' => route('admin.offers.index'),
                 'action' => 'Tinjau tawaran',
             ],
         ])->filter(static fn (array $notification): bool => $notification['count'] > 0)->values();
@@ -215,6 +162,8 @@ class AdminDashboardController extends Controller
             ->all();
 
         return view('dashboard.admin', [
+            'currentPage' => 'summary',
+            'title' => 'Ringkasan',
             'stats' => $stats,
             'userRoleCounts' => $userRoleCounts,
             'reportStatusLabels' => $reportStatusLabels,
@@ -225,6 +174,46 @@ class AdminDashboardController extends Controller
             'adminActivities' => $adminActivities,
             'activityChart' => $activityChart,
             'activityTotal' => array_sum(array_column($activityChart, 'total')),
+            'roles' => UserRole::cases(),
+        ]);
+    }
+
+    /**
+     * Display learning locations for verification.
+     */
+    public function locations(Request $request): View
+    {
+        $filters = $request->validate([
+            'location_search' => ['nullable', 'string', 'max:100'],
+            'location_status' => ['nullable', Rule::in(['Menunggu', 'Terverifikasi', 'Ditolak', 'Semua'])],
+        ]);
+        $locationSearch = trim($filters['location_search'] ?? '');
+        $locationStatus = $filters['location_status'] ?? 'Menunggu';
+        $locationsQuery = LearningLocation::query()->with('owner');
+
+        if ($locationStatus !== 'Semua') {
+            $locationsQuery->where('publication_status', $locationStatus);
+        }
+
+        if ($locationSearch !== '') {
+            $locationsQuery->where(function (Builder $query) use ($locationSearch): void {
+                $query->where('name', 'like', "%{$locationSearch}%")
+                    ->orWhere('category', 'like', "%{$locationSearch}%")
+                    ->orWhere('location', 'like', "%{$locationSearch}%")
+                    ->orWhere('public_address', 'like', "%{$locationSearch}%")
+                    ->orWhereHas('owner', function (Builder $ownerQuery) use ($locationSearch): void {
+                        $ownerQuery->where('display_name', 'like', "%{$locationSearch}%")
+                            ->orWhere('email', 'like', "%{$locationSearch}%");
+                    });
+            });
+        }
+
+        return view('dashboard.admin', [
+            'currentPage' => 'locations',
+            'title' => 'Verifikasi tempat belajar',
+            'pendingLocationsCount' => LearningLocation::query()
+                ->where('publication_status', 'Menunggu')
+                ->count(),
             'locations' => $locationsQuery
                 ->latest()
                 ->paginate(10, ['*'], 'tempat')
@@ -233,26 +222,90 @@ class AdminDashboardController extends Controller
                 'search' => $locationSearch,
                 'status' => $locationStatus,
             ],
+        ]);
+    }
+
+    /**
+     * Display and filter user accounts.
+     */
+    public function accounts(Request $request): View
+    {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'role' => ['nullable', Rule::in(array_map(
+                static fn (UserRole $role): string => $role->value,
+                UserRole::cases()
+            ))],
+            'account_status' => ['nullable', Rule::in([
+                User::ACCOUNT_STATUS_ACTIVE,
+                User::ACCOUNT_STATUS_PENDING_VERIFICATION,
+                'suspended',
+            ])],
+        ]);
+
+        $accountSearch = trim($filters['search'] ?? '');
+        $accountsQuery = User::query();
+
+        if ($accountSearch !== '') {
+            $accountsQuery->where(function (Builder $query) use ($accountSearch): void {
+                $query->where('display_name', 'like', "%{$accountSearch}%")
+                    ->orWhere('email', 'like', "%{$accountSearch}%");
+            });
+        }
+
+        if (! empty($filters['role'])) {
+            $accountsQuery->where('role', $filters['role']);
+        }
+
+        if (! empty($filters['account_status'])) {
+            $accountsQuery->where('account_status', $filters['account_status']);
+        }
+
+        return view('dashboard.admin', [
+            'currentPage' => 'accounts',
+            'title' => 'Manajemen akun',
             'accounts' => $accountsQuery
                 ->orderBy('display_name')
                 ->paginate(8, ['*'], 'akun')
                 ->withQueryString(),
             'accountFilters' => [
                 'search' => $accountSearch,
-                'role' => $accountFilters['role'] ?? '',
-                'account_status' => $accountFilters['account_status'] ?? '',
+                'role' => $filters['role'] ?? '',
+                'account_status' => $filters['account_status'] ?? '',
             ],
+            'roles' => UserRole::cases(),
+        ]);
+    }
+
+    /**
+     * Display learning need reports for moderation.
+     */
+    public function needs(): View
+    {
+        return view('dashboard.admin', [
+            'currentPage' => 'needs',
+            'title' => 'Laporan kebutuhan',
             'needs' => LearningNeed::query()
                 ->with(['reporter', 'assistanceOffers.volunteer'])
                 ->latest()
                 ->paginate(6, ['*'], 'kebutuhan')
                 ->withQueryString(),
+        ]);
+    }
+
+    /**
+     * Display assistance offers for follow-up.
+     */
+    public function offers(): View
+    {
+        return view('dashboard.admin', [
+            'currentPage' => 'offers',
+            'title' => 'Tawaran bantuan',
             'offers' => AssistanceOffer::query()
                 ->with(['need', 'volunteer'])
                 ->latest()
                 ->paginate(6, ['*'], 'bantuan')
                 ->withQueryString(),
-            'roles' => UserRole::cases(),
         ]);
     }
 
@@ -301,7 +354,7 @@ class AdminDashboardController extends Controller
             ]);
         });
 
-        return redirect()->to(route('dashboard.admin').'#tempat-belajar')
+        return redirect()->to(route('admin.locations.index'))
             ->with('status', 'Keputusan verifikasi tempat belajar berhasil disimpan.');
     }
 
@@ -335,7 +388,7 @@ class AdminDashboardController extends Controller
             ]);
         });
 
-        return redirect()->to(route('dashboard.admin').'#akun')
+        return redirect()->to(route('admin.accounts.index'))
             ->with('status', 'Akun baru berhasil dibuat.');
     }
 
@@ -397,7 +450,7 @@ class AdminDashboardController extends Controller
             ]);
         });
 
-        return redirect()->to(route('dashboard.admin').'#akun')
+        return redirect()->to(route('admin.accounts.index'))
             ->with('status', 'Perubahan akun berhasil disimpan.');
     }
 
@@ -407,7 +460,7 @@ class AdminDashboardController extends Controller
     public function deleteAccount(Request $request, User $account): RedirectResponse
     {
         if ($request->user()->is($account)) {
-            return redirect()->to(route('dashboard.admin').'#akun')
+            return redirect()->to(route('admin.accounts.index'))
                 ->withErrors(['account' => 'Anda tidak dapat menghapus akun yang sedang digunakan.']);
         }
 
@@ -422,7 +475,7 @@ class AdminDashboardController extends Controller
             $account->delete();
         });
 
-        return redirect()->to(route('dashboard.admin').'#akun')
+        return redirect()->to(route('admin.accounts.index'))
             ->with('status', 'Akun berhasil dihapus.');
     }
 
@@ -450,7 +503,7 @@ class AdminDashboardController extends Controller
             ]);
         });
 
-        return redirect()->to(route('dashboard.admin').'#laporan')
+        return redirect()->to(route('admin.needs.index'))
             ->with('status', 'Status laporan kebutuhan berhasil diperbarui.');
     }
 
@@ -478,7 +531,7 @@ class AdminDashboardController extends Controller
             ]);
         });
 
-        return redirect()->to(route('dashboard.admin').'#bantuan')
+        return redirect()->to(route('admin.offers.index'))
             ->with('status', 'Status tawaran bantuan berhasil diperbarui.');
     }
 }

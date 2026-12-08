@@ -19,17 +19,50 @@ class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_dashboard_displays_management_sections(): void
+    public function test_admin_navigation_opens_distinct_server_rendered_pages(): void
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)
-            ->get(route('dashboard.admin'))
-            ->assertOk()
-            ->assertSee('Verifikasi tempat belajar')
-            ->assertSee('Manajemen akun')
-            ->assertSee('Laporan kebutuhan belajar')
-            ->assertSee('Tawaran bantuan dan status');
+        $pageRoutes = [
+            'dashboard.admin' => 'ringkasan',
+            'admin.locations.index' => 'tempat-belajar',
+            'admin.accounts.index' => 'akun',
+            'admin.needs.index' => 'laporan',
+            'admin.offers.index' => 'bantuan',
+        ];
+        $routeUrls = [];
+
+        foreach ($pageRoutes as $routeName => $sectionId) {
+            $routeUrls[] = route($routeName);
+            $response = $this->actingAs($admin)
+                ->get(route($routeName))
+                ->assertOk()
+                ->assertSee('id="'.$sectionId.'"', false)
+                ->assertSee('href="'.route($routeName).'"', false)
+                ->assertSee('aria-current="page"', false);
+
+            foreach (array_diff($pageRoutes, [$sectionId]) as $otherSectionId) {
+                $response->assertDontSee('id="'.$otherSectionId.'"', false);
+            }
+        }
+
+        $this->assertCount(count($pageRoutes), array_unique($routeUrls));
+    }
+
+    public function test_admin_profile_menu_uses_existing_logo_and_named_routes(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->actingAs($admin)->get(route('dashboard.admin'));
+
+        $response->assertOk()
+            ->assertSee('src="'.asset('favicon.svg').'"', false)
+            ->assertSee('action="'.route('logout').'"', false);
+
+        $this->assertMatchesRegularExpression(
+            '/<a\s+href="'.preg_quote(route('profile.show'), '/').'"\s+role="menuitem"/',
+            $response->getContent()
+        );
     }
 
     public function test_admin_dashboard_shows_live_summary_counts(): void
@@ -192,12 +225,12 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('dashboard.admin', ['search' => 'Akun Dicari']))
+            ->get(route('admin.accounts.index', ['search' => 'Akun Dicari']))
             ->assertOk()
             ->assertSee('akun.dicari@example.test')
             ->assertSee('Akun Dicari');
 
-        $this->get(route('dashboard.admin', ['search' => $account->email]))
+        $this->get(route('admin.accounts.index', ['search' => $account->email]))
             ->assertOk()
             ->assertSee('akun.dicari@example.test');
     }
@@ -222,7 +255,7 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('dashboard.admin', [
+            ->get(route('admin.accounts.index', [
                 'search' => 'Akun Filter',
                 'role' => UserRole::Relawan->value,
                 'account_status' => 'active',
@@ -252,7 +285,7 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('dashboard.admin'))
+            ->get(route('admin.locations.index'))
             ->assertOk()
             ->assertSee('/storage/learning-places/ruang-belajar.jpg', false)
             ->assertSee('href="/storage/learning-places/ruang-belajar.jpg"', false)
@@ -295,7 +328,7 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('dashboard.admin'))
+            ->get(route('admin.locations.index'))
             ->assertOk()
             ->assertSee('11 menunggu verifikasi')
             ->assertDontSee($verifiedLocation->name)
@@ -304,12 +337,12 @@ class AdminDashboardTest extends TestCase
                 && $locations->perPage() === 10
                 && $locations->count() === 10);
 
-        $this->get(route('dashboard.admin', ['tempat' => 2]))
+        $this->get(route('admin.locations.index', ['tempat' => 2]))
             ->assertOk()
             ->assertViewHas('locations', fn (LengthAwarePaginator $locations): bool => $locations->currentPage() === 2
                 && $locations->count() === 1);
 
-        $this->get(route('dashboard.admin', ['location_search' => 'Tempat Menunggu 11']))
+        $this->get(route('admin.locations.index', ['location_search' => 'Tempat Menunggu 11']))
             ->assertOk()
             ->assertViewHas('locations', fn (LengthAwarePaginator $locations): bool => $locations->total() === 1
                 && $locations->count() === 1);
@@ -353,7 +386,7 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('dashboard.admin', ['location_status' => 'Semua']))
+            ->get(route('admin.locations.index', ['location_status' => 'Semua']))
             ->assertOk()
             ->assertSee($pendingLocation->name)
             ->assertSee($verifiedLocation->name)
@@ -387,7 +420,7 @@ class AdminDashboardTest extends TestCase
             ->post(route('admin.locations.verify', $location), [
                 'decision' => 'Terverifikasi',
             ])
-            ->assertRedirect(route('dashboard.admin').'#tempat-belajar');
+            ->assertRedirect(route('admin.locations.index'));
 
         $this->assertDatabaseHas('learning_locations', [
             'id' => $location->id,
@@ -427,12 +460,12 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->from(route('dashboard.admin'))
+            ->from(route('admin.locations.index'))
             ->post(route('admin.locations.verify', $location), [
                 'decision' => 'Ditolak',
                 'reason' => '',
             ])
-            ->assertRedirect(route('dashboard.admin'))
+            ->assertRedirect(route('admin.locations.index'))
             ->assertSessionHasErrors('reason');
 
         $this->assertDatabaseHas('learning_locations', [
@@ -467,7 +500,7 @@ class AdminDashboardTest extends TestCase
                 'decision' => 'Ditolak',
                 'reason' => 'Alamat tempat belajar belum dapat diverifikasi.',
             ])
-            ->assertRedirect(route('dashboard.admin').'#tempat-belajar');
+            ->assertRedirect(route('admin.locations.index'));
 
         $this->assertDatabaseHas('learning_locations', [
             'id' => $location->id,
@@ -512,12 +545,12 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->from(route('dashboard.admin'))
+            ->from(route('admin.locations.index'))
             ->post(route('admin.locations.verify', $location), [
                 'decision' => 'Ditolak',
                 'reason' => 'Perubahan keputusan.',
             ])
-            ->assertRedirect(route('dashboard.admin'))
+            ->assertRedirect(route('admin.locations.index'))
             ->assertSessionHasErrors('decision');
 
         $this->assertDatabaseHas('learning_locations', [
@@ -540,7 +573,7 @@ class AdminDashboardTest extends TestCase
                 'password' => 'secure-pass-123',
                 'password_confirmation' => 'secure-pass-123',
             ])
-            ->assertRedirect(route('dashboard.admin').'#akun');
+            ->assertRedirect(route('admin.accounts.index'));
 
         $account = User::query()->where('email', 'baru@example.test')->firstOrFail();
 
@@ -551,7 +584,7 @@ class AdminDashboardTest extends TestCase
             'account_status' => 'suspended',
             'password' => '',
             'password_confirmation' => '',
-        ])->assertRedirect(route('dashboard.admin').'#akun');
+        ])->assertRedirect(route('admin.accounts.index'));
 
         $this->assertDatabaseHas('users', [
             'id' => $account->id,
@@ -561,7 +594,7 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->delete(route('admin.accounts.destroy', $account))
-            ->assertRedirect(route('dashboard.admin').'#akun');
+            ->assertRedirect(route('admin.accounts.index'));
         $this->assertDatabaseMissing('users', ['id' => $account->id]);
 
         $this->delete(route('admin.accounts.destroy', $admin))
@@ -591,9 +624,9 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.needs.status', $need), ['need_status' => 'Dipublikasikan'])
-            ->assertRedirect(route('dashboard.admin').'#laporan');
+            ->assertRedirect(route('admin.needs.index'));
         $this->patch(route('admin.offers.status', $offer), ['offer_status' => 'Dalam proses'])
-            ->assertRedirect(route('dashboard.admin').'#bantuan');
+            ->assertRedirect(route('admin.offers.index'));
 
         $this->assertDatabaseHas('learning_needs', ['id' => $need->id, 'need_status' => 'Dipublikasikan']);
         $this->assertDatabaseHas('assistance_offers', ['id' => $offer->id, 'offer_status' => 'Dalam proses']);
@@ -611,9 +644,9 @@ class AdminDashboardTest extends TestCase
         ]);
 
         $this->patch(route('admin.needs.status', $need), ['need_status' => 'Dipublikasikan'])
-            ->assertRedirect(route('dashboard.admin').'#laporan');
+            ->assertRedirect(route('admin.needs.index'));
         $this->patch(route('admin.offers.status', $offer), ['offer_status' => 'Dalam proses'])
-            ->assertRedirect(route('dashboard.admin').'#bantuan');
+            ->assertRedirect(route('admin.offers.index'));
         $this->assertDatabaseCount('audit_logs', 2);
     }
 
@@ -621,8 +654,16 @@ class AdminDashboardTest extends TestCase
     {
         $pelajar = User::factory()->pelajar()->create();
 
-        $this->actingAs($pelajar)
-            ->get(route('dashboard.admin'))
-            ->assertForbidden();
+        $this->actingAs($pelajar);
+
+        foreach ([
+            'dashboard.admin',
+            'admin.locations.index',
+            'admin.accounts.index',
+            'admin.needs.index',
+            'admin.offers.index',
+        ] as $routeName) {
+            $this->get(route($routeName))->assertForbidden();
+        }
     }
 }
