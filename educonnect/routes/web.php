@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LearningPlaceController;
 use App\Http\Controllers\ManagerDashboardController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\VolunteerActivityController;
 use App\Http\Controllers\VolunteerProfileController;
@@ -30,6 +31,9 @@ Route::get('/akses-ditolak', [AuthController::class, 'accessDenied'])->name('acc
 
 Route::middleware(['auth', 'role:pelajar,relawan,pengelola,admin'])->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profil/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/penawaran/{offer}/status', [AssistanceOfferController::class, 'updateStatus'])
         ->name('assistance-offers.update-status');
 });
