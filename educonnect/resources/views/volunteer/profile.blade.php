@@ -30,12 +30,6 @@
                             Edit Profil
                         </a>
                     </div>
-                    <div class="mt-7 flex flex-wrap gap-2">
-                        <span class="rounded-full bg-[#EAF6F4] px-3 py-1.5 text-xs font-bold text-[#0D9488]">{{ $user->role?->label() ?? 'Relawan' }}</span>
-                        @if ($user->institution)
-                            <span class="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">{{ $user->institution }}</span>
-                        @endif
-                    </div>
                 </div>
             </section>
 

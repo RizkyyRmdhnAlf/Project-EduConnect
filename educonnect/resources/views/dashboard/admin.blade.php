@@ -101,19 +101,36 @@
                                     <span class="hidden h-1.5 w-1.5 rounded-full bg-[#5EEAD4] group-data-[active=true]:block" aria-hidden="true"></span>
                                 </a>
                             @endforeach
+
+                            <a
+                                href="{{ route('profile.show') }}"
+                                class="group flex min-h-[44px] items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#475569] transition duration-200 hover:bg-[#F1F5F9] hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+                            >
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F9] text-[#475569] transition group-hover:bg-[#EAF6F4] group-hover:text-[#0F766E]">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="8" r="4" />
+                                        <path d="M5 21a7 7 0 0 1 14 0" />
+                                    </svg>
+                                </span>
+                                <span class="min-w-0 flex-1">Profil</span>
+                            </a>
                         </nav>
                     </div>
 
                     <div class="border-t border-[#E2E8F0] pt-5">
-                        <div class="mb-3 flex min-w-0 items-center gap-3 px-2 py-2">
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF6F4] text-sm font-bold text-[#0F766E]" aria-hidden="true">
-                                {{ $adminInitial }}
-                            </span>
+                        <a href="{{ route('profile.show') }}" class="mb-3 flex min-h-[44px] min-w-0 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-[#F8FAFC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">
+                            @if ($admin->profile_photo_path)
+                                <img src="{{ asset('storage/'.$admin->profile_photo_path) }}" alt="" width="40" height="40" class="h-10 w-10 shrink-0 rounded-full border border-[#E2E8F0] object-cover">
+                            @else
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAF6F4] text-sm font-bold text-[#0F766E]" aria-hidden="true">
+                                    {{ $adminInitial }}
+                                </span>
+                            @endif
                             <div class="min-w-0">
                                 <p class="truncate text-sm font-bold text-[#123B5D]">{{ $admin->display_name }}</p>
                                 <p class="truncate text-xs text-[#475569]">{{ $admin->email }}</p>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </aside>
 
@@ -151,9 +168,13 @@
                                         <span class="block text-sm font-bold text-[#123B5D]">{{ $admin->display_name }}</span>
                                         <span class="block text-xs text-[#475569]">Administrator</span>
                                     </span>
-                                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF6F4] text-sm font-bold text-[#0F766E]" aria-hidden="true">
-                                        {{ $adminInitial }}
-                                    </span>
+                                    @if ($admin->profile_photo_path)
+                                        <img src="{{ asset('storage/'.$admin->profile_photo_path) }}" alt="" width="40" height="40" class="h-10 w-10 rounded-full border border-[#E2E8F0] object-cover">
+                                    @else
+                                        <span class="flex h-10 w-10 items-center justify-center rounded-full bg-[#EAF6F4] text-sm font-bold text-[#0F766E]" aria-hidden="true">
+                                            {{ $adminInitial }}
+                                        </span>
+                                    @endif
                                     <svg
                                         id="admin-profile-chevron"
                                         xmlns="http://www.w3.org/2000/svg"
@@ -216,6 +237,10 @@
                                     @if ($item['key'] === 'ringkasan') aria-current="location" @endif
                                 >{{ $item['label'] }}</a>
                             @endforeach
+                            <a
+                                href="{{ route('profile.show') }}"
+                                class="inline-flex min-h-[44px] shrink-0 items-center rounded-xl px-3.5 py-2 text-xs font-semibold text-[#475569] transition hover:bg-[#F1F5F9] hover:text-[#123B5D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] sm:px-4 sm:text-sm"
+                            >Profil</a>
                         </nav>
                     </header>
 
