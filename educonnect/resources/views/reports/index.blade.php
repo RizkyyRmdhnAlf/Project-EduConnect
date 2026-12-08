@@ -184,42 +184,40 @@
                         >
                     </div>
 
+                    @php
+                        $categoryOptions = ['' => 'Semua kategori'];
+                        foreach ($categories as $category) {
+                            $categoryOptions[$category] = $category;
+                        }
+                        $statusOptions = [
+                            '' => 'Semua status',
+                            'Menunggu' => 'Menunggu',
+                            'Dalam Proses' => 'Dalam Proses',
+                            'Selesai' => 'Selesai',
+                            'Ditolak' => 'Ditolak',
+                        ];
+                    @endphp
+
                     <div class="sm:col-span-3">
-                        <label for="category" class="mb-1.5 block text-xs font-semibold text-[#334155]">
-                            Kategori
-                        </label>
-                        <select
-                            name="category"
+                        <x-custom-select
                             id="category"
-                            class="min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2 text-sm font-medium text-[#123B5D] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
-                        >
-                            <option value="">Semua kategori</option>
-                            @foreach ($categories as $category)
-                                <option
-                                    value="{{ $category }}"
-                                    @selected(request('category') == $category)
-                                >
-                                    {{ $category }}
-                                </option>
-                            @endforeach
-                        </select>
+                            name="category"
+                            label="Kategori"
+                            :options="$categoryOptions"
+                            :selected="request('category', '')"
+                            placeholder="Semua kategori"
+                        />
                     </div>
 
                     <div class="sm:col-span-2">
-                        <label for="status" class="mb-1.5 block text-xs font-semibold text-[#334155]">
-                            Status
-                        </label>
-                        <select
-                            name="status"
+                        <x-custom-select
                             id="status"
-                            class="min-h-[44px] w-full rounded-xl border border-[#64748B] bg-white px-3.5 py-2 text-sm font-medium text-[#123B5D] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/25"
-                        >
-                            <option value="">Semua status</option>
-                            <option value="Menunggu" @selected(request('status') == 'Menunggu')>Menunggu</option>
-                            <option value="Dalam Proses" @selected(request('status') == 'Dalam Proses')>Dalam Proses</option>
-                            <option value="Selesai" @selected(request('status') == 'Selesai')>Selesai</option>
-                            <option value="Ditolak" @selected(request('status') == 'Ditolak')>Ditolak</option>
-                        </select>
+                            name="status"
+                            label="Status"
+                            :options="$statusOptions"
+                            :selected="request('status', '')"
+                            placeholder="Semua status"
+                        />
                     </div>
 
                     <div class="flex gap-2 sm:col-span-2">
@@ -382,5 +380,6 @@
 
     </x-app-shell>
 
+    @stack('scripts')
 </body>
 </html>

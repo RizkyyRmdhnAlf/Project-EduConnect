@@ -5,10 +5,10 @@
         {{-- Logo EduConnect --}}
         <a
             href="{{ route('home') }}"
-            class="group inline-flex min-h-[44px] items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
+            class="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"
             aria-label="Beranda EduConnect"
         >
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123B5D] text-white transition-colors duration-200 group-hover:bg-[#0F766E]">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#123B5D] text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
                     <path d="M22 10v6" />
@@ -21,13 +21,13 @@
         </a>
 
         {{-- Navigasi Desktop --}}
-        <nav aria-label="Navigasi utama" class="hidden md:flex md:items-center md:gap-7">
+        <nav aria-label="Navigasi utama" class="hidden md:flex md:items-center md:gap-2">
             <a
                 href="{{ route('home') }}"
                 @class([
-                    'relative inline-flex min-h-[44px] items-center rounded-lg px-1 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
-                    'text-[#0F766E] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[#0F766E]' => $active === 'beranda',
-                    'text-[#334155] hover:text-[#123B5D]' => $active !== 'beranda',
+                    'relative inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:transition-transform after:duration-200 after:ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
+                    'bg-[#EAF6F4]/70 text-[#0F766E] after:scale-x-100 after:bg-[#0F766E]' => $active === 'beranda',
+                    'text-[#334155] after:scale-x-0 after:bg-[#0F766E] hover:bg-[#F8FAFC] hover:text-[#123B5D] hover:after:scale-x-100' => $active !== 'beranda',
                 ])
                 @if($active === 'beranda') aria-current="page" @endif
             >
@@ -36,9 +36,9 @@
             <a
                 href="{{ route('learning-places.index') }}"
                 @class([
-                    'relative inline-flex min-h-[44px] items-center rounded-lg px-1 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
-                    'text-[#0F766E] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[#0F766E]' => $active === 'tempat-belajar',
-                    'text-[#334155] hover:text-[#123B5D]' => $active !== 'tempat-belajar',
+                    'relative inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:transition-transform after:duration-200 after:ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
+                    'bg-[#EAF6F4]/70 text-[#0F766E] after:scale-x-100 after:bg-[#0F766E]' => $active === 'tempat-belajar',
+                    'text-[#334155] after:scale-x-0 after:bg-[#0F766E] hover:bg-[#F8FAFC] hover:text-[#123B5D] hover:after:scale-x-100' => $active !== 'tempat-belajar',
                 ])
                 @if($active === 'tempat-belajar') aria-current="page" @endif
             >
@@ -47,9 +47,9 @@
             <a
                 href="{{ route('reports.index') }}"
                 @class([
-                    'relative inline-flex min-h-[44px] items-center rounded-lg px-1 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
-                    'text-[#0F766E] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[#0F766E]' => $active === 'laporan',
-                    'text-[#334155] hover:text-[#123B5D]' => $active !== 'laporan',
+                    'relative inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:transition-transform after:duration-200 after:ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
+                    'bg-[#EAF6F4]/70 text-[#0F766E] after:scale-x-100 after:bg-[#0F766E]' => $active === 'laporan',
+                    'text-[#334155] after:scale-x-0 after:bg-[#0F766E] hover:bg-[#F8FAFC] hover:text-[#123B5D] hover:after:scale-x-100' => $active !== 'laporan',
                 ])
                 @if($active === 'laporan') aria-current="page" @endif
             >
@@ -58,9 +58,9 @@
             <a
                 href="{{ route('assistance-offers.public') }}"
                 @class([
-                    'relative inline-flex min-h-[44px] items-center rounded-lg px-1 text-sm font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
-                    'text-[#0F766E] after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:rounded-full after:bg-[#0F766E]' => $active === 'bantuan',
-                    'text-[#334155] hover:text-[#123B5D]' => $active !== 'bantuan',
+                    'relative inline-flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200 after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:rounded-full after:transition-transform after:duration-200 after:ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]',
+                    'bg-[#EAF6F4]/70 text-[#0F766E] after:scale-x-100 after:bg-[#0F766E]' => $active === 'bantuan',
+                    'text-[#334155] after:scale-x-0 after:bg-[#0F766E] hover:bg-[#F8FAFC] hover:text-[#123B5D] hover:after:scale-x-100' => $active !== 'bantuan',
                 ])
                 @if($active === 'bantuan') aria-current="page" @endif
             >
